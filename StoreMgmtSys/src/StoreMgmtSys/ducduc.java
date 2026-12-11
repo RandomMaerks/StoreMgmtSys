@@ -39,7 +39,7 @@ public class ducduc {
         this.age = age;
     }
     
-    public void getDucđuc(int id){
-        System.out.println();
+    public ducduc getDucđuc(){
+        return this;
     }
 }
