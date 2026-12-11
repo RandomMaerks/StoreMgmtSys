@@ -26,4 +26,16 @@ public class ducduc {
     public void display() {
         System.out.println(name + ", id: " + id + ", age: " + age);
     }
+    
+    public void setName(String name) {
+        this.name = name;
+    }
+    
+    public void setId(String id) {
+        this.id = id;
+    }
+    
+    public void setAge(int age) {
+        this.age = age;
+    }
 }
