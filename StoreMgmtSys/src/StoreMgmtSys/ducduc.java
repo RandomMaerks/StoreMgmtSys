@@ -22,4 +22,8 @@ public class ducduc {
         this.id = id;
         this.age = age;
     }
+    
+    public void display() {
+        System.out.println(name + ", id: " + id + ", age: " + age);
+    }
 }
