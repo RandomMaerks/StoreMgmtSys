@@ -12,12 +12,14 @@ public class ducduc {
     String name;
     String id;
     int age;
-    public ducduc(){
-        
+    public ducduc() {
+        this.name = "";
+        this.id = "";
+        this.age = 0;
     }
     public ducduc(String name, String id, int age){
-            this.name=name;
-            this.id=id;
-            this.age=age;
+        this.name = name;
+        this.id = id;
+        this.age = age;
     }
 }
