@@ -12,6 +12,7 @@ public class ducduc {
     String name;
     String id;
     int age;
+    
     public ducduc() {
         this.name = "";
         this.id = "";
@@ -37,9 +38,5 @@ public class ducduc {
     
     public void setAge(int age) {
         this.age = age;
-    }
-    
-    public ducduc getDucđuc(){
-        return this;
     }
 }
