@@ -38,4 +38,8 @@ public class ducduc {
     public void setAge(int age) {
         this.age = age;
     }
+    
+    public void getDucđuc(int id){
+        System.out.println();
+    }
 }
