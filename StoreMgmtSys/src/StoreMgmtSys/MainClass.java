@@ -1,4 +1,5 @@
 package StoreMgmtSys;
+
 import javax.swing.*;
 import java.awt.*;
 
