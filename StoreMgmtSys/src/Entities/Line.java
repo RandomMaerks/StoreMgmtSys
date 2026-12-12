@@ -1,0 +1,37 @@
+package Entities;
+
+/**
+ *
+ * @author Admin
+ */
+public class Line {
+    protected Product product = null;
+    protected int quantity = 0;
+    protected double discount = 0.0;
+    
+    // Constructor methods
+    public Line() {}
+    public Line(Product product, int quantity) {
+        this.product = product;
+        set_quantity(quantity);
+    }
+    public Line(Product product, int quantity, double discount) {
+        this.product = product;
+        set_quantity(quantity);
+        this.discount = discount;
+    }
+    
+    // Setter methods
+    public final void set_quantity(int quantity) throws IllegalArgumentException {
+        if (quantity < 0) {
+            throw new IllegalArgumentException("Product quantity in line cannot be negative");
+        }
+        this.quantity = quantity;
+    }
+    public final void set_discount(double discount) throws IllegalArgumentException {
+        if (discount < 0.0 || discount > 100.0) {
+            throw new IllegalArgumentException("Discount (expressed in percentage) must be between 0 and 100");
+        }
+        this.discount = discount;
+    }
+}
