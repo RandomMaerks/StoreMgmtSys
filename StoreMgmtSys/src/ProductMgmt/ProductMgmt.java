@@ -22,16 +22,18 @@ public class ProductMgmt extends JFrame {
     public ProductMgmt() {
         init_components();
         
-        product_list.add(new Product("0000001", "260300001", "Bánh mỳ Anh Đức", 15.99, 5.99, 30, "Đang bán"));
-        product_list.add(new Product("0000002", "260300002", "Bánh rán Bảo Bảo", 13.99, 6.99, 53, "Đang bán"));
-        product_list.add(new Product("0000003", "260300003", "Bánh tráng trộn Ngọc Ánh", 20.00, 8.00, 100, "Đang bán"));
-        product_list.add(new Product("0000004", "260300004", "Khoai tây Ngọc Trung", 25.29, 12.29, 25, "Đang bán"));
-        product_list.add(new Product("0000005", "260300005", "Nem cuộn Văn Tuyên", 17.99, 7.99, 26, "Đang bán"));
-        product_list.add(new Product("0000006", "260300006", "Nem chua Anh Đức", 5.49, 2.99, 219, "Đang bán"));
-        product_list.add(new Product("0000007", "260300007", "Chả cá Bảo Bảo", 16.99, 8.00, 41, "Đang bán"));
-        product_list.add(new Product("0000008", "260300008", "Thịt bò Ngọc Trung", 15.00, 12.00, 45, "Đang bán"));
-        product_list.add(new Product("0000009", "260300009", "Kem tràng tiền Ngọc Ánh", 35.00, 30.00, 37, "Đang bán"));
-        product_list.add(new Product("0000010", "260300010", "Xúc xích lắc Văn Tuyên", 21.99, 13.69, 123, "Đang bán"));
+        product_list.add(new Product("0000001", "260300001", "Bánh mỳ Anh Đức", 15000, 10000, 30, "Đang bán"));
+        product_list.add(new Product("0000002", "260300002", "Bánh rán Bảo Bảo", 13900, 6999, 53, "Đang bán"));
+        product_list.add(new Product("0000003", "260300003", "Bánh tráng trộn Ngọc Ánh", 20000, 18000, 100, "Đang bán"));
+        product_list.add(new Product("0000004", "260300004", "Khoai tây Ngọc Trung", 25290, 12298, 25, "Đang bán"));
+        product_list.add(new Product("0000005", "260300005", "Nem cuộn Văn Tuyên", 17999, 7999, 26, "Đang bán"));
+        product_list.add(new Product("0000006", "260300006", "Nem chua Anh Đức", 5499, 2000, 219, "Đang bán"));
+        product_list.add(new Product("0000007", "260300007", "Chả cá Bảo Bảo", 17000, 8000, 41, "Đang bán"));
+        product_list.add(new Product("0000008", "260300008", "Thịt bò Ngọc Trung", 15000, 12000, 45, "Đang bán"));
+        product_list.add(new Product("0000009", "260300009", "Kem tràng tiền Ngọc Ánh", 35000, 30000, 37, "Đang bán"));
+        product_list.add(new Product("0000010", "260300010", "Xúc xích lắc Văn Tuyên", 22000, 13000, 123, "Đang bán"));
+        
+        activate_text_field(false);
         
         view_selected_row_data();
         view_table();
@@ -51,7 +53,7 @@ public class ProductMgmt extends JFrame {
         activate_edit_buttons(false);
     }
     
-    private void view_table() {
+    private void view_table() {      
         DefaultTableModel model = (DefaultTableModel) this.tb_products.getModel();
         model.setNumRows(0);
         int n = 1;
@@ -61,20 +63,50 @@ public class ProductMgmt extends JFrame {
                 x.get_id(),
                 x.get_barcode(),
                 x.get_name(),
-                String.format("$%.2f", x.get_selling_price()),
-                String.format("$%.2f", x.get_purchase_price()),
+                String.format("%,d VND", x.get_selling_price()).replace(",", "."),
+                String.format("%,d VND", x.get_purchase_price()).replace(",", "."),
                 x.get_quantity(),
                 x.get_status()
             });
         }
+        
+        try {
+            tb_products.setRowSelectionInterval(selected_row, selected_row);
+        } catch (IllegalArgumentException e) {
+            e.printStackTrace();
+        }
     }
     
     private void activate_edit_buttons(boolean checked) {
-        this.btn_save.show(checked);
-        this.btn_cancel.show(checked);
+        activate_text_field(checked);
         
-        this.btn_add.show(!checked);
-        this.btn_edit.show(!checked);
+        this.btn_save.setEnabled(checked);
+        this.btn_cancel.setEnabled(checked);
+        
+        this.btn_add.setEnabled(!checked);
+        this.btn_edit.setEnabled(!checked);
+    }
+    
+    private void activate_text_field(boolean checked) {
+        this.tf_prod_name.setEditable(checked);
+        this.tf_prod_id.setEditable(checked);
+        this.tf_prod_barcode.setEditable(checked);
+        this.tf_prod_selling_price.setEditable(checked);
+        this.tf_prod_purchase_price.setEditable(checked);
+        this.tf_prod_quantity.setEditable(checked);
+        this.tf_prod_status.setEditable(checked);
+    }
+    
+    private Product get_selected_product() {
+        String id = this.tf_prod_id.getText();
+        String name = this.tf_prod_name.getText();        
+        String barcode = this.tf_prod_barcode.getText();
+        int selling_price = Integer.valueOf(this.tf_prod_selling_price.getText());
+        int purchase_price = Integer.valueOf(this.tf_prod_purchase_price.getText());
+        int quantity = Integer.valueOf(this.tf_prod_quantity.getText());
+        String status = this.tf_prod_status.getText();
+
+        return new Product(id, barcode, name, selling_price, purchase_price, quantity, status);
     }
     
     private void btn_edit_clicked(ActionEvent event) {
@@ -82,15 +114,7 @@ public class ProductMgmt extends JFrame {
     }
     
     private void btn_save_clicked(ActionEvent event) {
-        String id = this.tf_prod_id.getText();
-        String name = this.tf_prod_name.getText();        
-        String barcode = this.tf_prod_barcode.getText();
-        double selling_price = Double.valueOf(this.tf_prod_selling_price.getText());
-        double purchase_price = Double.valueOf(this.tf_prod_purchase_price.getText());
-        int quantity = Integer.valueOf(this.tf_prod_quantity.getText());
-        String status = this.tf_prod_status.getText();
-
-        Product new_product = new Product(id, barcode, name, selling_price, purchase_price, quantity, status);
+        Product new_product = get_selected_product();
 
         if (!is_row_selected) { product_list.add(new_product); }
         else { product_list.set(selected_row, new_product); }
@@ -98,6 +122,8 @@ public class ProductMgmt extends JFrame {
         
         view_selected_row_data();
         view_table();
+        
+        activate_text_field(false);
     }
     
     private void tb_products_mouse_clicked(MouseEvent event) {
@@ -113,6 +139,12 @@ public class ProductMgmt extends JFrame {
     }
     
     private void btn_add_clicked(ActionEvent event) {
+        Product new_product = new Product();
+        product_list.add(new_product);
+        selected_row = product_list.size() - 1;
+        is_row_selected = true;
+        view_table();
+        
         this.tf_prod_name.setText("");
         this.tf_prod_id.setText("");
         this.tf_prod_barcode.setText("");
@@ -129,13 +161,16 @@ public class ProductMgmt extends JFrame {
     }
     
     private void btn_delete_clicked(ActionEvent event) {
+        Product target_product = get_selected_product();
+        String tprod_name = target_product.get_name();
+        
         UIManager.put("op_delete_warning.messageFont", new FontUIResource(
             new Font("Segoe UI", Font.BOLD, 20)
         ));
         int option = op_delete_warning.showConfirmDialog(
             panel,
-            "Bạn có muốn xoá sản phẩm không?",
-            "Alert",
+            "Bạn có muốn xoá sản phẩm '" + tprod_name + "' không?",
+            "Xoá sản phẩm",
             op_delete_warning.YES_NO_OPTION
         );
         
@@ -176,8 +211,8 @@ public class ProductMgmt extends JFrame {
         lb_prod_name = new JLabel("Tên sản phẩm");
         lb_prod_id = new JLabel("Mã sản phẩm");
         lb_prod_barcode = new JLabel("Mã vạch");
-        lb_prod_selling_price = new JLabel("Giá bán");
-        lb_prod_purchase_price = new JLabel("Giá nhập");
+        lb_prod_selling_price = new JLabel("Giá bán (VND)");
+        lb_prod_purchase_price = new JLabel("Giá nhập (VND)");
         lb_prod_quantity = new JLabel("Tồn kho");
         lb_prod_status = new JLabel("Trạng thái");
         
@@ -189,7 +224,7 @@ public class ProductMgmt extends JFrame {
         tf_prod_quantity = new JTextField();
         tf_prod_status = new JTextField();
         
-        btn_add = new JButton("Thêm");
+        btn_add = new JButton("Thêm mới");
         btn_add.addActionListener(this::btn_add_clicked);
         
         btn_edit = new JButton("Sửa");
@@ -224,11 +259,13 @@ public class ProductMgmt extends JFrame {
             }
         ));
         tb_products.addMouseListener(new MouseAdapter() {
+            @Override
             public void mouseClicked(MouseEvent event) {
                 tb_products_mouse_clicked(event);
             }
         });
         tb_products.addKeyListener(new KeyAdapter() {
+            @Override
             public void keyReleased(KeyEvent event) {
                 tb_products_key_released(event);
             }
