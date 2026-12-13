@@ -1,501 +1,408 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
- */
 package ProductMgmt;
 
 import Entities.Product;
 import java.awt.Color;
 import java.awt.Font;
+import java.awt.event.*;
 import java.util.ArrayList;
 import java.util.List;
-import javax.swing.JPanel;
-import javax.swing.UIManager;
+import javax.swing.*;
 import javax.swing.plaf.FontUIResource;
 import javax.swing.table.DefaultTableModel;
+import java.util.logging.Logger;
 
-
-public class ProductMgmt extends javax.swing.JFrame {
-    List<Product> list = new ArrayList<Product>();
+public class ProductMgmt extends JFrame {
+    List<Product> product_list = new ArrayList<>();
     private static int selected_row = 0;
     private static boolean is_row_selected = false;
+    
     JPanel panel;
+    private static final Logger logger = Logger.getLogger(ProductMgmt.class.getName());
     
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(ProductMgmt.class.getName());
-
     public ProductMgmt() {
-        initComponents();
-        this.jPanel2.setBackground(Color.LIGHT_GRAY);
-        list.add(new Product("0000001","260300001","Bánh mỳ Anh Đức",15.0,5.0,30,"Đang bán"));
-        list.add(new Product("0000002","260300002","Bánh rán Bảo Bảo",13.0,6.0,50,"Đang bán"));
-        list.add(new Product("0000003","260300003","Bánh tráng trộn Ngọc Ánh",20.0,8.0,100,"Đang bán"));
-        list.add(new Product("0000001","260300001","Khoai tây Ngọc Trung",25.0,12.0,25,"Đang bán"));
-        list.add(new Product("0000001","260300001","Nem cuộn Văn Tuyên",17.0,7.0,26,"Đang bán"));
-        list.add(new Product("0000001","260300001","Nem chua Anh Đức",5.0,2.0,200,"Đang bán"));
-        list.add(new Product("0000001","260300001","Chả cá Bảo Bảo",16.0,8.0,40,"Đang bán"));
-        list.add(new Product("0000001","260300001","Thịt bò Ngọc Trung",15.0,5.0,30,"Đang bán"));
-        list.add(new Product("0000001","260300001","Kem tràng tiền Ngọc Ánh",15.0,5.0,30,"Đang bán"));
-        list.add(new Product("0000001","260300001","Xúc xích lắc Văn Tuyên",15.0,5.0,30,"Đang bán"));
-        ViewSelectedRowData();
-        ViewTable();
-    }
-    public void ViewSelectedRowData(){
-        Product x = list.get(selected_row);
-        this.jTFNameProduct.setText(x.get_name());
-        this.jTFIdProduct.setText(x.get_id());
-        this.jTFBarCode.setText(x.get_barcode());
-        this.jTFSellingPrice.setText(""+x.get_selling_price());
-        this.jTFPurchasePrice.setText(""+x.get_purchase_price());
-        this.jTFRemain.setText(""+x.get_quantity());
-        this.jTFStatus.setText(""+x.get_status());
-        ActivateEditButtons(false);
+        init_components();
+        
+        product_list.add(new Product("0000001", "260300001", "Bánh mỳ Anh Đức", 15.99, 5.99, 30, "Đang bán"));
+        product_list.add(new Product("0000002", "260300002", "Bánh rán Bảo Bảo", 13.99, 6.99, 53, "Đang bán"));
+        product_list.add(new Product("0000003", "260300003", "Bánh tráng trộn Ngọc Ánh", 20.00, 8.00, 100, "Đang bán"));
+        product_list.add(new Product("0000004", "260300004", "Khoai tây Ngọc Trung", 25.29, 12.29, 25, "Đang bán"));
+        product_list.add(new Product("0000005", "260300005", "Nem cuộn Văn Tuyên", 17.99, 7.99, 26, "Đang bán"));
+        product_list.add(new Product("0000006", "260300006", "Nem chua Anh Đức", 5.49, 2.99, 219, "Đang bán"));
+        product_list.add(new Product("0000007", "260300007", "Chả cá Bảo Bảo", 16.99, 8.00, 41, "Đang bán"));
+        product_list.add(new Product("0000008", "260300008", "Thịt bò Ngọc Trung", 15.00, 12.00, 45, "Đang bán"));
+        product_list.add(new Product("0000009", "260300009", "Kem tràng tiền Ngọc Ánh", 35.00, 30.00, 37, "Đang bán"));
+        product_list.add(new Product("0000010", "260300010", "Xúc xích lắc Văn Tuyên", 21.99, 13.69, 123, "Đang bán"));
+        
+        view_selected_row_data();
+        view_table();
     }
     
-    public void ViewTable(){
-        DefaultTableModel model = (DefaultTableModel)
-                this.TableMgm.getModel();
+    public void view_selected_row_data() {
+        Product p = product_list.get(selected_row);
+        
+        this.tf_prod_name.setText(p.get_name());
+        this.tf_prod_id.setText(p.get_id());
+        this.tf_prod_barcode.setText(p.get_barcode());
+        this.tf_prod_selling_price.setText("" + p.get_selling_price());
+        this.tf_prod_purchase_price.setText("" + p.get_purchase_price());
+        this.tf_prod_quantity.setText("" + p.get_quantity());
+        this.tf_prod_status.setText(p.get_status());
+        
+        activate_edit_buttons(false);
+    }
+    
+    private void view_table() {
+        DefaultTableModel model = (DefaultTableModel) this.tb_products.getModel();
         model.setNumRows(0);
         int n = 1;
-        for (Product x : list){
-            model.addRow(new Object[]{
+        for (Product x : product_list) {
+            model.addRow(new Object[] {
                 n++,
                 x.get_id(),
                 x.get_barcode(),
                 x.get_name(),
-                x.get_selling_price(),
-                x.get_purchase_price(),
+                String.format("$%.2f", x.get_selling_price()),
+                String.format("$%.2f", x.get_purchase_price()),
                 x.get_quantity(),
                 x.get_status()
             });
         }
-        /*this.TableMgm.setRowHeght(24);*/
     }
     
-    public void ActivateEditButtons(boolean checked) {
-        this.ButtonSave.show(checked);
-        this.ButtonCancel.show(checked);
+    private void activate_edit_buttons(boolean checked) {
+        this.btn_save.show(checked);
+        this.btn_cancel.show(checked);
         
-        this.ButtonAdd.show(!checked);
-        this.ButtonEdit.show(!checked);
+        this.btn_add.show(!checked);
+        this.btn_edit.show(!checked);
     }
+    
+    private void btn_edit_clicked(ActionEvent event) {
+        activate_edit_buttons(true);
+    }
+    
+    private void btn_save_clicked(ActionEvent event) {
+        String id = this.tf_prod_id.getText();
+        String name = this.tf_prod_name.getText();        
+        String barcode = this.tf_prod_barcode.getText();
+        double selling_price = Double.valueOf(this.tf_prod_selling_price.getText());
+        double purchase_price = Double.valueOf(this.tf_prod_purchase_price.getText());
+        int quantity = Integer.valueOf(this.tf_prod_quantity.getText());
+        String status = this.tf_prod_status.getText();
 
+        Product new_product = new Product(id, barcode, name, selling_price, purchase_price, quantity, status);
+
+        if (!is_row_selected) { product_list.add(new_product); }
+        else { product_list.set(selected_row, new_product); }
+        is_row_selected = false;
+        
+        view_selected_row_data();
+        view_table();
+    }
+    
+    private void tb_products_mouse_clicked(MouseEvent event) {
+        selected_row = this.tb_products.getSelectedRow();
+        is_row_selected = true;
+        view_selected_row_data();
+    }
+    
+    private void tb_products_key_released(KeyEvent event) {
+        selected_row = this.tb_products.getSelectedRow();
+        is_row_selected = true;
+        view_selected_row_data();
+    }
+    
+    private void btn_add_clicked(ActionEvent event) {
+        this.tf_prod_name.setText("");
+        this.tf_prod_id.setText("");
+        this.tf_prod_barcode.setText("");
+        this.tf_prod_selling_price.setText("");
+        this.tf_prod_purchase_price.setText("");
+        this.tf_prod_quantity.setText("");
+        this.tf_prod_status.setText("");
+        
+        activate_edit_buttons(true);
+    }
+    
+    private void btn_cancel_clicked(ActionEvent event) {
+        view_selected_row_data();
+    }
+    
+    private void btn_delete_clicked(ActionEvent event) {
+        UIManager.put("op_delete_warning.messageFont", new FontUIResource(
+            new Font("Segoe UI", Font.BOLD, 20)
+        ));
+        int option = op_delete_warning.showConfirmDialog(
+            panel,
+            "Bạn có muốn xoá sản phẩm không?",
+            "Alert",
+            op_delete_warning.YES_NO_OPTION
+        );
+        
+        if (option == op_delete_warning.YES_NO_OPTION) {
+            product_list.remove(selected_row);
+            if (selected_row > product_list.size() - 1) selected_row--;
+            if (selected_row < 0) selected_row = 0;
+            
+            view_selected_row_data();
+            view_table();
+        }
+    }
+    
+    public static void main(String args[]) {
+        java.awt.EventQueue.invokeLater(() -> new ProductMgmt().setVisible(true)
+        );
+    }
+    
+    // <editor-fold defaultstate="collapsed" desc="UI component initialization">  
     @SuppressWarnings("unchecked")
-    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents() {
-
-        jPanel1 = new javax.swing.JPanel();
-        jLabel1 = new javax.swing.JLabel();
-        jPanel2 = new javax.swing.JPanel();
-        jLabel2 = new javax.swing.JLabel();
-        jLbNameProduct = new javax.swing.JLabel();
-        jLbIdProduct = new javax.swing.JLabel();
-        jLbBarCode = new javax.swing.JLabel();
-        jTFNameProduct = new javax.swing.JTextField();
-        jTFIdProduct = new javax.swing.JTextField();
-        jTFBarCode = new javax.swing.JTextField();
-        jLbSellingPrice = new javax.swing.JLabel();
-        jLbPurchasePrice = new javax.swing.JLabel();
-        jLbRemain = new javax.swing.JLabel();
-        jTFSellingPrice = new javax.swing.JTextField();
-        jTFPurchasePrice = new javax.swing.JTextField();
-        jTFRemain = new javax.swing.JTextField();
-        ButtonAdd = new javax.swing.JButton();
-        ButtonEdit = new javax.swing.JButton();
-        ButtonSave = new javax.swing.JButton();
-        ButtonCancel = new javax.swing.JButton();
-        ButtonDelete = new javax.swing.JButton();
-        jPanel3 = new javax.swing.JPanel();
-        jScrollPane1 = new javax.swing.JScrollPane();
-        TableMgm = new javax.swing.JTable();
-        jLbStatus = new javax.swing.JLabel();
-        jTFStatus = new javax.swing.JTextField();
-        jOptionPane1 = new javax.swing.JOptionPane();
-
+    private void init_components() {
+        // Window settings
+        
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
-        setTitle("Chương trình quản lý hàng hóa");
-
-        jLabel1.setFont(new java.awt.Font("Segoe UI", 0, 24)); // NOI18N
-        jLabel1.setText("Hàng hóa & danh mục");
-
-        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
-        jPanel1.setLayout(jPanel1Layout);
-        jPanel1Layout.setHorizontalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel1Layout.createSequentialGroup()
-                .addGap(56, 56, 56)
-                .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 400, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-        );
-        jPanel1Layout.setVerticalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(jLabel1)
-                .addGap(21, 21, 21))
-        );
-
-        jLabel2.setText("Tìm kiếm:");
-
-        jLbNameProduct.setText("Tên sản phẩm");
-
-        jLbIdProduct.setText("Mã sản phẩm");
-
-        jLbBarCode.setText("Mã vạch");
-
-        jTFNameProduct.addActionListener(this::jTFNameProductActionPerformed);
-
-        jTFIdProduct.addActionListener(this::jTFIdProductActionPerformed);
-
-        jTFBarCode.addActionListener(this::jTFBarCodeActionPerformed);
-
-        jLbSellingPrice.setText("Giá bán");
-
-        jLbPurchasePrice.setText("Giá nhập");
-
-        jLbRemain.setText("Tồn kho");
-
-        jTFPurchasePrice.addActionListener(this::jTFPurchasePriceActionPerformed);
-
-        jTFRemain.addActionListener(this::jTFRemainActionPerformed);
-
-        ButtonAdd.setText("Thêm");
-        ButtonAdd.addActionListener(this::ButtonAddActionPerformed);
-
-        ButtonEdit.setText("Sửa");
-        ButtonEdit.addActionListener(this::ButtonEditActionPerformed);
-
-        ButtonSave.setText("Lưu");
-        ButtonSave.addActionListener(this::ButtonSaveActionPerformed);
-
-        ButtonCancel.setText("Hủy bỏ");
-        ButtonCancel.addActionListener(this::ButtonCancelActionPerformed);
-
-        ButtonDelete.setText("Xóa");
-        ButtonDelete.addActionListener(this::ButtonDeleteActionPerformed);
-
-        javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
-        jPanel2.setLayout(jPanel2Layout);
-        jPanel2Layout.setHorizontalGroup(
-            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel2Layout.createSequentialGroup()
-                .addGap(24, 24, 24)
-                .addComponent(jLabel2)
-                .addGap(0, 0, Short.MAX_VALUE))
-            .addGroup(jPanel2Layout.createSequentialGroup()
-                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel2Layout.createSequentialGroup()
-                        .addGap(46, 46, 46)
-                        .addComponent(ButtonAdd)
-                        .addGap(18, 18, 18)
-                        .addComponent(ButtonEdit)
-                        .addGap(18, 18, 18)
-                        .addComponent(ButtonSave))
-                    .addGroup(jPanel2Layout.createSequentialGroup()
-                        .addGap(62, 62, 62)
-                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jLbNameProduct, javax.swing.GroupLayout.PREFERRED_SIZE, 92, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLbIdProduct)
-                            .addComponent(jLbBarCode, javax.swing.GroupLayout.PREFERRED_SIZE, 64, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jTFIdProduct, javax.swing.GroupLayout.PREFERRED_SIZE, 117, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jTFBarCode, javax.swing.GroupLayout.PREFERRED_SIZE, 117, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jTFNameProduct, javax.swing.GroupLayout.PREFERRED_SIZE, 117, javax.swing.GroupLayout.PREFERRED_SIZE))))
-                .addGap(120, 120, 120)
-                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel2Layout.createSequentialGroup()
-                        .addComponent(jLbPurchasePrice, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addGap(24, 24, 24))
-                    .addGroup(jPanel2Layout.createSequentialGroup()
-                        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jLbRemain)
-                            .addComponent(jLbSellingPrice, javax.swing.GroupLayout.PREFERRED_SIZE, 60, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(ButtonCancel))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 42, Short.MAX_VALUE)))
-                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(ButtonDelete)
-                    .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                        .addComponent(jTFSellingPrice, javax.swing.GroupLayout.DEFAULT_SIZE, 91, Short.MAX_VALUE)
-                        .addComponent(jTFPurchasePrice)
-                        .addComponent(jTFRemain)))
-                .addContainerGap())
-        );
-        jPanel2Layout.setVerticalGroup(
-            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel2Layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(jLabel2)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLbNameProduct)
-                    .addComponent(jLbSellingPrice)
-                    .addComponent(jTFSellingPrice, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jTFNameProduct, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(29, 29, 29)
-                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLbIdProduct)
-                    .addComponent(jLbPurchasePrice)
-                    .addComponent(jTFPurchasePrice, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jTFIdProduct, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(18, 18, 18)
-                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLbBarCode)
-                    .addComponent(jLbRemain)
-                    .addComponent(jTFRemain, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jTFBarCode, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(18, 18, 18)
-                .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(ButtonEdit)
-                    .addComponent(ButtonAdd)
-                    .addComponent(ButtonSave)
-                    .addComponent(ButtonCancel)
-                    .addComponent(ButtonDelete))
-                .addContainerGap(29, Short.MAX_VALUE))
-        );
-
-        TableMgm.setModel(new javax.swing.table.DefaultTableModel(
-            new Object [][] {
+        setTitle("Chương trình quản lý hàng hoá");
+        setMinimumSize(new java.awt.Dimension(700, 500));
+        
+        // Object initialization    
+        
+        pn_search = new JPanel();
+        pn_search.setBackground(Color.LIGHT_GRAY);
+        
+        lb_title = new JLabel("Hàng hoá & danh mục");
+        lb_title.setFont(new java.awt.Font("Segoe UI", 1, 24));
+        
+        lb_search = new JLabel("Tìm kiếm:");
+        
+        lb_prod_name = new JLabel("Tên sản phẩm");
+        lb_prod_id = new JLabel("Mã sản phẩm");
+        lb_prod_barcode = new JLabel("Mã vạch");
+        lb_prod_selling_price = new JLabel("Giá bán");
+        lb_prod_purchase_price = new JLabel("Giá nhập");
+        lb_prod_quantity = new JLabel("Tồn kho");
+        lb_prod_status = new JLabel("Trạng thái");
+        
+        tf_prod_name = new JTextField();
+        tf_prod_id = new JTextField();
+        tf_prod_barcode = new JTextField();
+        tf_prod_selling_price = new JTextField();
+        tf_prod_purchase_price = new JTextField();
+        tf_prod_quantity = new JTextField();
+        tf_prod_status = new JTextField();
+        
+        btn_add = new JButton("Thêm");
+        btn_add.addActionListener(this::btn_add_clicked);
+        
+        btn_edit = new JButton("Sửa");
+        btn_edit.addActionListener(this::btn_edit_clicked);
+        
+        btn_save = new JButton("Lưu");
+        btn_save.addActionListener(this::btn_save_clicked);
+        
+        btn_cancel = new JButton("Huỷ bỏ");
+        btn_cancel.addActionListener(this::btn_cancel_clicked);
+        
+        btn_delete = new JButton("Xoá");
+        btn_delete.addActionListener(this::btn_delete_clicked);
+        
+        tb_products = new JTable();
+        tb_products.setModel(new javax.swing.table.DefaultTableModel(
+            new Object[][] {
                 {null, null, null, null, null, null, null, null},
                 {null, null, null, null, null, null, null, null},
                 {null, null, null, null, null, null, null, null},
                 {null, null, null, null, null, null, null, null}
             },
-            new String [] {
-                "Số thứ tự", "Mã sản phẩm", "Mã vạch", "Tên sản phẩm", "Giá bán", "Giá nhập", "Tồn kho", "Hạn sử dụng"
+            new String[] {
+                "STT",
+                "Mã sản phẩm",
+                "Mã vạch",
+                "Tên sản phẩm",
+                "Giá bán",
+                "Giá nhập",
+                "Tồn kho",
+                "Trạng thái"
             }
         ));
-        TableMgm.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseClicked(java.awt.event.MouseEvent evt) {
-                TableMgmMouseClicked(evt);
+        tb_products.addMouseListener(new MouseAdapter() {
+            public void mouseClicked(MouseEvent event) {
+                tb_products_mouse_clicked(event);
             }
         });
-        TableMgm.addKeyListener(new java.awt.event.KeyAdapter() {
-            public void keyReleased(java.awt.event.KeyEvent evt) {
-                TableMgmKeyReleased(evt);
+        tb_products.addKeyListener(new KeyAdapter() {
+            public void keyReleased(KeyEvent event) {
+                tb_products_key_released(event);
             }
         });
-        jScrollPane1.setViewportView(TableMgm);
-
-        javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
-        jPanel3.setLayout(jPanel3Layout);
-        jPanel3Layout.setHorizontalGroup(
-            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 909, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(23, 23, 23))
+        tb_products.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_ALL_COLUMNS);
+        
+        sp_table_product = new JScrollPane();
+        sp_table_product.setViewportView(tb_products);
+        
+        op_delete_warning = new JOptionPane();
+        
+        // Search layout setup
+        
+        GroupLayout gl_search = new GroupLayout(pn_search);
+        pn_search.setLayout(gl_search);
+        gl_search.setAutoCreateGaps(true);
+        gl_search.setAutoCreateContainerGaps(true);
+        
+        gl_search.setHorizontalGroup(
+            gl_search.createParallelGroup(GroupLayout.Alignment.LEADING)
+            // "Tìm kiếm" text label
+            .addComponent(lb_search)
+                    
+            // Product details
+            .addGroup(gl_search.createParallelGroup(GroupLayout.Alignment.LEADING)
+                .addGroup(gl_search.createSequentialGroup()
+                    .addComponent(lb_prod_name)
+                    .addComponent(tf_prod_name)
+                )
+                .addGroup(gl_search.createSequentialGroup()
+                    .addGroup(gl_search.createSequentialGroup()
+                        .addGroup(gl_search.createParallelGroup()
+                            .addComponent(lb_prod_id)
+                            .addComponent(lb_prod_barcode)
+                        )
+                        .addGroup(gl_search.createParallelGroup()
+                            .addComponent(tf_prod_id)
+                            .addComponent(tf_prod_barcode)
+                        )
+                    )
+                    .addGroup(gl_search.createSequentialGroup()
+                        .addGroup(gl_search.createParallelGroup()
+                            .addComponent(lb_prod_selling_price)
+                            .addComponent(lb_prod_purchase_price)
+                        )
+                        .addGroup(gl_search.createParallelGroup()
+                            .addComponent(tf_prod_selling_price)
+                            .addComponent(tf_prod_purchase_price)
+                        )
+                    )
+                    .addGroup(gl_search.createSequentialGroup()
+                        .addGroup(gl_search.createParallelGroup()
+                            .addComponent(lb_prod_quantity)
+                            .addComponent(lb_prod_status)
+                        )
+                        .addGroup(gl_search.createParallelGroup()
+                            .addComponent(tf_prod_quantity)
+                            .addComponent(tf_prod_status)
+                        )
+                    )
+                )
+            )
+                    
+            // Action buttons
+            .addGroup(gl_search.createSequentialGroup()
+                .addComponent(btn_add)
+                .addComponent(btn_edit)
+                .addComponent(btn_save)
+                .addComponent(btn_cancel)
+                .addComponent(btn_delete)
+            )
         );
-        jPanel3Layout.setVerticalGroup(
-            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel3Layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        gl_search.setVerticalGroup(
+            gl_search.createSequentialGroup()
+            // "Tìm kiếm" text label
+            .addComponent(lb_search)
+                    
+            // Product details
+            .addGroup(gl_search.createSequentialGroup()
+                .addGroup(gl_search.createParallelGroup(GroupLayout.Alignment.CENTER)
+                    .addComponent(lb_prod_name, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
+                    .addComponent(tf_prod_name, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
+                )
+                .addGroup(gl_search.createParallelGroup()
+                    .addGroup(gl_search.createSequentialGroup()
+                        .addGroup(gl_search.createParallelGroup(GroupLayout.Alignment.CENTER)
+                            .addComponent(lb_prod_id, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
+                            .addComponent(tf_prod_id, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
+                        )
+                        .addGroup(gl_search.createParallelGroup(GroupLayout.Alignment.CENTER)
+                            .addComponent(lb_prod_barcode, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
+                            .addComponent(tf_prod_barcode, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
+                        )
+                    )
+                    .addGroup(gl_search.createSequentialGroup()
+                        .addGroup(gl_search.createParallelGroup(GroupLayout.Alignment.CENTER)
+                            .addComponent(lb_prod_selling_price, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
+                            .addComponent(tf_prod_selling_price, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
+                        )
+                        .addGroup(gl_search.createParallelGroup(GroupLayout.Alignment.CENTER)
+                            .addComponent(lb_prod_purchase_price, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
+                            .addComponent(tf_prod_purchase_price, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
+                        )
+                    )
+                    .addGroup(gl_search.createSequentialGroup()
+                        .addGroup(gl_search.createParallelGroup(GroupLayout.Alignment.CENTER)
+                            .addComponent(lb_prod_quantity, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
+                            .addComponent(tf_prod_quantity, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
+                        )
+                        .addGroup(gl_search.createParallelGroup(GroupLayout.Alignment.CENTER)
+                            .addComponent(lb_prod_status, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
+                            .addComponent(tf_prod_status, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
+                        )
+                    )
+                )
+            )
+                
+            // Action buttons
+            .addGroup(gl_search.createParallelGroup()
+                .addComponent(btn_add)
+                .addComponent(btn_edit)
+                .addComponent(btn_save)
+                .addComponent(btn_cancel)
+                .addComponent(btn_delete)
+            )
         );
-
-        jLbStatus.setText("Hạn sử dụng");
-
-        jTFStatus.addActionListener(this::jTFStatusActionPerformed);
-
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
-        getContentPane().setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(layout.createSequentialGroup()
-                        .addContainerGap()
-                        .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(58, 58, 58)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, 444, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addGroup(layout.createSequentialGroup()
-                                .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addGroup(layout.createSequentialGroup()
-                                        .addGap(49, 49, 49)
-                                        .addComponent(jLbStatus)
-                                        .addGap(38, 38, 38)
-                                        .addComponent(jTFStatus, javax.swing.GroupLayout.PREFERRED_SIZE, 71, javax.swing.GroupLayout.PREFERRED_SIZE))
-                                    .addGroup(layout.createSequentialGroup()
-                                        .addGap(294, 294, 294)
-                                        .addComponent(jOptionPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 1, javax.swing.GroupLayout.PREFERRED_SIZE)))))))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+        
+        // Main layout setup
+        
+        GroupLayout gl_main = new GroupLayout(getContentPane());
+        getContentPane().setLayout(gl_main);
+        gl_main.setAutoCreateGaps(true);
+        gl_main.setAutoCreateContainerGaps(true);
+        
+        gl_main.setHorizontalGroup(
+            gl_main.createParallelGroup(GroupLayout.Alignment.LEADING)
+            .addComponent(lb_title)
+            .addComponent(pn_search)
+            .addComponent(sp_table_product)
         );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addGap(14, 14, 14)
-                .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(layout.createSequentialGroup()
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(layout.createSequentialGroup()
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addGap(57, 57, 57))
-                            .addGroup(layout.createSequentialGroup()
-                                .addGap(97, 97, 97)
-                                .addComponent(jOptionPane1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
-                        .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(38, 38, 38))
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(26, 26, 26)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(jLbStatus)
-                            .addComponent(jTFStatus, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
+        gl_main.setVerticalGroup(
+            gl_main.createSequentialGroup()
+            .addComponent(lb_title)
+            .addComponent(pn_search)
+            .addComponent(sp_table_product)
         );
-
-        pack();
-    }// </editor-fold>//GEN-END:initComponents
-
-    private void jTFIdProductActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTFIdProductActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jTFIdProductActionPerformed
-
-    private void jTFBarCodeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTFBarCodeActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jTFBarCodeActionPerformed
-
-    private void jTFPurchasePriceActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTFPurchasePriceActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jTFPurchasePriceActionPerformed
-
-    private void jTFRemainActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTFRemainActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jTFRemainActionPerformed
-
-    private void jTFNameProductActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTFNameProductActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jTFNameProductActionPerformed
-
-    private void ButtonEditActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ButtonEditActionPerformed
-        // TODO add your handling code here:
-        ActivateEditButtons(true);
-        //is_row_selected = false;
-    }//GEN-LAST:event_ButtonEditActionPerformed
-
-    private void ButtonSaveActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ButtonSaveActionPerformed
-        // TODO add your handling code here:
-        String id = this.jTFIdProduct.getText();
-        String barcode = this.jTFBarCode.getText();
-        String name = this.jTFNameProduct.getText();
-        double selling_price = Double.valueOf(this.jTFSellingPrice.getText());
-        double purchase_price = Double.valueOf(this.jTFPurchasePrice.getText());
-        int quantity = Integer.valueOf(this.jTFRemain.getText());
-        String status = this.jTFStatus.getText();
-        
-        Product new_product = new Product(id, barcode, name, selling_price, purchase_price, quantity, status);
-        
-        if (!is_row_selected){
-            list.add(new_product);
-        } else {
-            list.set(selected_row, new_product);
-        }
-        is_row_selected = false;
-        ViewSelectedRowData();
-        ViewTable();
-    }//GEN-LAST:event_ButtonSaveActionPerformed
-     
-    private void TableMgmMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_TableMgmMouseClicked
-        // TODO add your handling code here:
-        selected_row = this.TableMgm.getSelectedRow();
-        is_row_selected = true;
-        ViewSelectedRowData();
-    }//GEN-LAST:event_TableMgmMouseClicked
-
-    private void TableMgmKeyReleased(java.awt.event.KeyEvent evt) {//GEN-FIRST:event_TableMgmKeyReleased
-        // TODO add your handling code here:
-        selected_row = this.TableMgm.getSelectedRow();
-        is_row_selected = true;
-        ViewSelectedRowData();
-    }//GEN-LAST:event_TableMgmKeyReleased
-
-    private void ButtonAddActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ButtonAddActionPerformed
-        // TODO add your handling code here:
-        this.jTFNameProduct.setText("");
-        this.jTFIdProduct.setText("");
-        this.jTFBarCode.setText("");
-        this.jTFSellingPrice.setText("");
-        this.jTFPurchasePrice.setText("");
-        this.jTFRemain.setText("");
-        this.jTFStatus.setText("");
-        
-        ActivateEditButtons(true);
-        /*
-        Product new_product = GetProductFromText();
-        list.add(new_product);
-        
-        ViewSelectedRowData();
-        ViewTable();
-        
-        
-        
-        */
-    }//GEN-LAST:event_ButtonAddActionPerformed
-
-
-    private void jTFStatusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTFStatusActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jTFStatusActionPerformed
-
-    private void ButtonCancelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ButtonCancelActionPerformed
-        // TODO add your handling code here:
-        ViewSelectedRowData();
-        
-    }//GEN-LAST:event_ButtonCancelActionPerformed
-
-    private void ButtonDeleteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ButtonDeleteActionPerformed
-        // TODO add your handling code here:
-       UIManager.put("OptionPane.messageFont", new FontUIResource(new Font("Arial",Font.BOLD,20)));
-        int n = jOptionPane1.showConfirmDialog(panel,"Bạn có muốn xóa không?","Alert",jOptionPane1.YES_NO_OPTION);
-        if (n == jOptionPane1.YES_NO_OPTION){
-            list.remove(selected_row);
-            if (selected_row > list.size() - 1)
-                selected_row--;
-            if (selected_row < 0)
-                selected_row = 0;
-            ViewSelectedRowData();
-            ViewTable();
-        }
-    }//GEN-LAST:event_ButtonDeleteActionPerformed
-
-
-    public static void main(String args[]) {
-
-        java.awt.EventQueue.invokeLater(() -> new ProductMgmt().setVisible(true));
     }
-
-    // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton ButtonAdd;
-    private javax.swing.JButton ButtonCancel;
-    private javax.swing.JButton ButtonDelete;
-    private javax.swing.JButton ButtonEdit;
-    private javax.swing.JButton ButtonSave;
-    private javax.swing.JTable TableMgm;
-    private javax.swing.JLabel jLabel1;
-    private javax.swing.JLabel jLabel2;
-    private javax.swing.JLabel jLbBarCode;
-    private javax.swing.JLabel jLbIdProduct;
-    private javax.swing.JLabel jLbNameProduct;
-    private javax.swing.JLabel jLbPurchasePrice;
-    private javax.swing.JLabel jLbRemain;
-    private javax.swing.JLabel jLbSellingPrice;
-    private javax.swing.JLabel jLbStatus;
-    private javax.swing.JOptionPane jOptionPane1;
-    private javax.swing.JPanel jPanel1;
-    private javax.swing.JPanel jPanel2;
-    private javax.swing.JPanel jPanel3;
-    private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTextField jTFBarCode;
-    private javax.swing.JTextField jTFIdProduct;
-    private javax.swing.JTextField jTFNameProduct;
-    private javax.swing.JTextField jTFPurchasePrice;
-    private javax.swing.JTextField jTFRemain;
-    private javax.swing.JTextField jTFSellingPrice;
-    private javax.swing.JTextField jTFStatus;
-    // End of variables declaration//GEN-END:variables
+    // </editor-fold>
+    
+    // <editor-fold defaultstate="collapsed" desc="Variable declaration">
+    private JPanel pn_search;      
+    private JLabel lb_title;
+    private JLabel lb_search;
+    private JLabel lb_prod_name;
+    private JLabel lb_prod_id;
+    private JLabel lb_prod_barcode;
+    private JLabel lb_prod_selling_price;
+    private JLabel lb_prod_purchase_price;
+    private JLabel lb_prod_quantity;
+    private JLabel lb_prod_status;
+    private JTextField tf_prod_name;
+    private JTextField tf_prod_id;
+    private JTextField tf_prod_barcode;
+    private JTextField tf_prod_selling_price;
+    private JTextField tf_prod_purchase_price;
+    private JTextField tf_prod_quantity;
+    private JTextField tf_prod_status;
+    private JButton btn_add;
+    private JButton btn_edit;
+    private JButton btn_save;
+    private JButton btn_cancel;
+    private JButton btn_delete;
+    private JTable tb_products;
+    private JScrollPane sp_table_product;
+    private JOptionPane op_delete_warning;
+    // </editor-fold>
 }
