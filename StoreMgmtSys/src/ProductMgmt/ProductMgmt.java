@@ -160,9 +160,6 @@ public class ProductMgmt extends JPanel {
         Product target_product = get_selected_product();
         String tprod_name = target_product.get_name();
         
-        UIManager.put("op_delete_warning.messageFont", new FontUIResource(
-            new Font("Segoe UI", Font.BOLD, 20)
-        ));
         int option = JOptionPane.showConfirmDialog(
             this,
             "Bạn có muốn xoá sản phẩm '" + tprod_name + "' không?",
