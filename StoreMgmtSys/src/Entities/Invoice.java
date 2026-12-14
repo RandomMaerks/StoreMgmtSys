@@ -1,7 +1,7 @@
 package Entities;
 
 import Accounts.Employee;
-import Accounts.Customer;
+import Customer.Customer;
 import java.util.ArrayList;
 
 /**
