@@ -48,7 +48,7 @@ public class Account {
         return this.permission_level >= target_perm;
     }
     public boolean is_correct_credentials(String username, String password) {
-        return (this.username == username && this.password == password);
+        return (this.username.equals(username) && this.password.equals(password));
     }
     public String get_role() {
         return switch (this.permission_level) {
