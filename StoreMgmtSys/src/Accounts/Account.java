@@ -23,6 +23,19 @@ public class Account {
         set_password(password);
         this.permission_level = permission_level;
     }
+    public Account(String username, String password, String name, int permission_level) {
+        this.username = username;
+        set_password(password);
+        this.name = name;
+        this.permission_level = permission_level;
+    }
+    public Account(String username, String password, String name, String phone, int permission_level) {
+        this.username = username;
+        set_password(password);
+        this.name = name;
+        this.phone = phone;
+        this.permission_level = permission_level;
+    }
     
     // Setter methods
     public void set_username(String username) { this.username = username; }
@@ -52,10 +65,10 @@ public class Account {
     }
     public String get_role() {
         return switch (this.permission_level) {
-            case 1 -> "Customer";
-            case 2 -> "Employee";
-            case 3 -> "Manager";
-            default -> "Visitor";
+            case 1 -> "Khách hàng";
+            case 2 -> "Nhân viên";
+            case 3 -> "Chủ cửa hàng";
+            default -> "Người xem";
         };
     }
 }
