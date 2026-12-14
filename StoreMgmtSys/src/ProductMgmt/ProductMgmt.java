@@ -167,14 +167,14 @@ public class ProductMgmt extends JFrame {
         UIManager.put("op_delete_warning.messageFont", new FontUIResource(
             new Font("Segoe UI", Font.BOLD, 20)
         ));
-        int option = op_delete_warning.showConfirmDialog(
+        int option = JOptionPane.showConfirmDialog(
             panel,
             "Bạn có muốn xoá sản phẩm '" + tprod_name + "' không?",
             "Xoá sản phẩm",
-            op_delete_warning.YES_NO_OPTION
+            JOptionPane.YES_NO_OPTION
         );
         
-        if (option == op_delete_warning.YES_NO_OPTION) {
+        if (option == JOptionPane.YES_NO_OPTION) {
             product_list.remove(selected_row);
             if (selected_row > product_list.size() - 1) selected_row--;
             if (selected_row < 0) selected_row = 0;
@@ -274,8 +274,6 @@ public class ProductMgmt extends JFrame {
         
         sp_table_product = new JScrollPane();
         sp_table_product.setViewportView(tb_products);
-        
-        op_delete_warning = new JOptionPane();
         
         // Search layout setup
         
@@ -440,6 +438,5 @@ public class ProductMgmt extends JFrame {
     private JButton btn_delete;
     private JTable tb_products;
     private JScrollPane sp_table_product;
-    private JOptionPane op_delete_warning;
     // </editor-fold>
 }
