@@ -9,15 +9,11 @@ import java.util.List;
 import javax.swing.*;
 import javax.swing.plaf.FontUIResource;
 import javax.swing.table.DefaultTableModel;
-import java.util.logging.Logger;
 
-public class ProductMgmt extends JFrame {
+public class ProductMgmt extends JPanel {
     List<Product> product_list = new ArrayList<>();
     private static int selected_row = 0;
     private static boolean is_row_selected = false;
-    
-    JPanel panel;
-    private static final Logger logger = Logger.getLogger(ProductMgmt.class.getName());
     
     public ProductMgmt() {
         init_components();
@@ -168,7 +164,7 @@ public class ProductMgmt extends JFrame {
             new Font("Segoe UI", Font.BOLD, 20)
         ));
         int option = JOptionPane.showConfirmDialog(
-            panel,
+            this,
             "Bạn có muốn xoá sản phẩm '" + tprod_name + "' không?",
             "Xoá sản phẩm",
             JOptionPane.YES_NO_OPTION
@@ -184,20 +180,13 @@ public class ProductMgmt extends JFrame {
         }
     }
     
-    public static void main(String args[]) {
-        java.awt.EventQueue.invokeLater(() -> new ProductMgmt().setVisible(true)
-        );
+    public static void main(String[] args) {
+        java.awt.EventQueue.invokeLater(() -> new ProductMgmt().setVisible(true));
     }
     
     // <editor-fold defaultstate="collapsed" desc="UI component initialization">  
     @SuppressWarnings("unchecked")
-    private void init_components() {
-        // Window settings
-        
-        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
-        setTitle("Chương trình quản lý hàng hoá");
-        setMinimumSize(new java.awt.Dimension(700, 500));
-        
+    private void init_components() {        
         // Object initialization    
         
         pn_search = new JPanel();
@@ -393,8 +382,8 @@ public class ProductMgmt extends JFrame {
         
         // Main layout setup
         
-        GroupLayout gl_main = new GroupLayout(getContentPane());
-        getContentPane().setLayout(gl_main);
+        GroupLayout gl_main = new GroupLayout(this);
+        setLayout(gl_main);
         gl_main.setAutoCreateGaps(true);
         gl_main.setAutoCreateContainerGaps(true);
         
