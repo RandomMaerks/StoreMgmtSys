@@ -1,7 +1,7 @@
 package Entities;
 
 import Accounts.Employee;
-import Customer.Customer;
+import Accounts.Customer;
 import java.util.ArrayList;
 
 /**
@@ -47,7 +47,7 @@ public class Invoice {
     public int get_total() {
         int total = 0;
         for (Line l : lines) {
-            total += l.total();
+            total += l.get_total();
         }
         return total;
     }

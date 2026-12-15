@@ -1,6 +1,6 @@
 package StoreMgmtSys;
 
-import ProductMgmt.ProductMgmt;
+import StorePages.ProductMgmt;
 
 public class MainClass {
     public static void main(String[] args) {        

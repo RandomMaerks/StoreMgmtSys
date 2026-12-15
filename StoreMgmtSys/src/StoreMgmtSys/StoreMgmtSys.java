@@ -1,8 +1,9 @@
 package StoreMgmtSys;
 
 import Accounts.Account;
-import ProductMgmt.ProductMgmt;
+import StorePages.ProductMgmt;
 import StorePages.Overview;
+import StorePages.Settings;
 
 import java.awt.CardLayout;
 import java.awt.Color;
@@ -150,6 +151,9 @@ public class StoreMgmtSys extends JFrame {
                 break;
             case "PRODUCT":
                 btn_store_productmgmt.set_activated(true);
+                break;
+            case "SETTINGS":
+                btn_store_settings.set_activated(true);
                 break;
         }
     }
@@ -372,6 +376,9 @@ public class StoreMgmtSys extends JFrame {
         pn_productmgmt = new ProductMgmt();
         pn_store_content.add(pn_productmgmt, "PRODUCT");
         
+        pn_settings = new Settings();
+        pn_store_content.add(pn_settings, "SETTINGS");
+        
         // Navigation buttons layout setup
         
         pn_store_navbtns = new JPanel();
@@ -478,5 +485,6 @@ public class StoreMgmtSys extends JFrame {
     private JButton btn_store_logout;
     private ProductMgmt pn_productmgmt;
     private Overview pn_overview;
+    private Settings pn_settings;
     // </editor-fold>
 }

@@ -35,7 +35,9 @@ public class Line {
         this.discount = discount;
     }
     
-    public int total(){
-        return quantity * product.get_selling_price();
+    public int get_total(){
+        int full_price = quantity * product.get_selling_price();
+        double discounted_price = full_price * (1 - discount / 100);
+        return (int) discounted_price;
     }
 }
