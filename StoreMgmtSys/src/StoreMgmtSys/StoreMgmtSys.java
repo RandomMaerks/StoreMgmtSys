@@ -2,10 +2,10 @@ package StoreMgmtSys;
 
 import Accounts.Account;
 import ProductMgmt.ProductMgmt;
+import StorePages.Overview;
 
 import java.awt.CardLayout;
 import java.awt.Color;
-import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GradientPaint;
 import java.awt.Graphics;
@@ -15,17 +15,17 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.RenderingHints;
 import java.awt.event.*;
+import java.text.SimpleDateFormat;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import javax.swing.*;
-import javax.swing.plaf.FontUIResource;
-import javax.swing.table.DefaultTableModel;
 
 class NavigationButton extends JButton {
-    private Color clr_primary = new Color(20, 98, 57);
-    private Color clr_highlight = new Color(35, 160, 93);
+    private Color clr = new Color(35, 160, 93);
+    public boolean is_activated = false;
     
     public NavigationButton() {
         super();
@@ -34,29 +34,40 @@ class NavigationButton extends JButton {
     public NavigationButton(String text) {
         super("🟩   " + text);
         
-        setBackground(clr_primary);
+        setBackground(clr);
         setForeground(Color.WHITE);
         setHorizontalAlignment(SwingConstants.LEFT);
         setBorderPainted(false);
         setFocusPainted(false);
         setMargin(new Insets(3, 0, 3, 0));
+        setOpaque(false);
         
         addMouseListener(new MouseAdapter() {
             @Override
             public void mouseEntered(MouseEvent event) {
-                setBackground(clr_highlight);
+                setOpaque(true);
             }
             @Override
             public void mouseExited(MouseEvent event) {
-                setBackground(clr_primary);
+                if (!is_activated) setOpaque(false);
             }
         });
+    }
+    
+    public void set_activated(boolean checked) {
+        this.is_activated = checked;
+        setOpaque(checked);
+        revalidate();
+        repaint();
     }
 }
 
 public class StoreMgmtSys extends JFrame {
     List<Account> account_list = new ArrayList<>();
     Account current_account = null;
+    
+    SimpleDateFormat date_format = new SimpleDateFormat("dd/MM/yyyy");
+    Date current_date = new Date();
     
     public StoreMgmtSys() {
         init_components();
@@ -86,10 +97,11 @@ public class StoreMgmtSys extends JFrame {
                 repaint();
                 pack();
                 
-                set_page("PRODUCT");
+                set_page("OVERVIEW");
+                highlight_navbtns("OVERVIEW");
+                
                 lb_store_accname.setText(a.get_name());
                 lb_store_accrole.setText(a.get_role());
-                
                 
                 setSize(new java.awt.Dimension(1280, 720));
                 
@@ -122,12 +134,67 @@ public class StoreMgmtSys extends JFrame {
         }
     }
     
+    private void highlight_navbtns(String page) {
+        btn_store_overview.set_activated(false);
+        btn_store_productmgmt.set_activated(false);
+        btn_store_sellingmgmt.set_activated(false);
+        btn_store_stockmgmt.set_activated(false);
+        btn_store_customermgmt.set_activated(false);
+        btn_store_employeemgmt.set_activated(false);
+        btn_store_statistics.set_activated(false);
+        btn_store_settings.set_activated(false);
+        
+        switch (page) {
+            case "OVERVIEW":
+                btn_store_overview.set_activated(true);
+                break;
+            case "PRODUCT":
+                btn_store_productmgmt.set_activated(true);
+                break;
+        }
+    }
+    
     private void set_page(String page) {
         CardLayout cl = (CardLayout) pn_store_content.getLayout();
         cl.show(pn_store_content, page);
     }
     
-    private void btn_store_productmgmt_clicked(ActionEvent event) { set_page("PRODUCT"); }
+    private void btn_store_overview_clicked(ActionEvent event) {
+        set_page("OVERVIEW");
+        highlight_navbtns("OVERVIEW");
+    }
+    private void btn_store_productmgmt_clicked(ActionEvent event) {
+        set_page("PRODUCT");
+        highlight_navbtns("PRODUCT");
+    }
+    public void pn_overview_btn_selling_clicked() {
+        set_page("PRODUCT");
+        highlight_navbtns("PRODUCT");
+    }
+    private void btn_store_sellingmgmt_clicked(ActionEvent event) {
+        set_page("SELLING");
+        highlight_navbtns("SELLING");
+    }
+    private void btn_store_stockmgmt_clicked(ActionEvent event) {
+        set_page("STOCK");
+        highlight_navbtns("STOCK");
+    }
+    private void btn_store_customermgmt_clicked(ActionEvent event) {
+        set_page("CUSTOMER");
+        highlight_navbtns("CUSTOMER");
+    }
+    private void btn_store_employeemgmt_clicked(ActionEvent event) {
+        set_page("EMPLOYEE");
+        highlight_navbtns("EMPLOYEE");
+    }
+    private void btn_store_statistics_clicked(ActionEvent event) {
+        set_page("STATISTICS");
+        highlight_navbtns("STATISTICS");
+    }
+    private void btn_store_settings_clicked(ActionEvent event) {
+        set_page("SETTINGS");
+        highlight_navbtns("SETTINGS");
+    }
     
     public static void main(String[] args) {
         java.awt.EventQueue.invokeLater(() -> new StoreMgmtSys().setVisible(true));
@@ -145,8 +212,8 @@ public class StoreMgmtSys extends JFrame {
         Color clr_primary = new Color(20, 98, 57);
         Color clr_secondary = new Color(131, 153, 58);
         
-        Font fnt_title = new Font("Segoe UI", 1, 24);
-        Font fnt_subtitle = new Font("Segoe UI", 1, 16);
+        Font fnt_title = new Font("Segoe UI", Font.BOLD, 24);
+        Font fnt_subtitle = new Font("Segoe UI", Font.BOLD, 16);
         
         /* LOGIN PAGE */
         
@@ -237,8 +304,20 @@ public class StoreMgmtSys extends JFrame {
         
         // Object initialization
         
-        pn_store_main = new JPanel();
-        pn_store_main.setBackground(clr_primary);
+        pn_store_main = new JPanel() {
+            @Override
+            protected void paintComponent(Graphics g) {
+                super.paintComponent(g);
+                Graphics2D g2d = (Graphics2D) g;
+                g2d.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+                int w = getWidth(), h = getHeight();
+                Color color1 = clr_primary;
+                Color color2 = clr_secondary;
+                GradientPaint gp = new GradientPaint(0, 0, color1, 0, h, color2);
+                g2d.setPaint(gp);
+                g2d.fillRect(0, 0, w, h);
+            }
+        };
         
         pn_store_sidebar = new JPanel();
         pn_store_sidebar.setOpaque(false);
@@ -253,12 +332,25 @@ public class StoreMgmtSys extends JFrame {
         btn_store_productmgmt.addActionListener(this::btn_store_productmgmt_clicked);
         
         btn_store_overview = new NavigationButton("Tổng quan");
+        btn_store_overview.addActionListener(this::btn_store_overview_clicked);
+        
         btn_store_sellingmgmt = new NavigationButton("Bán hàng (POS)");
+        btn_store_sellingmgmt.addActionListener(this::btn_store_sellingmgmt_clicked);
+        
         btn_store_stockmgmt = new NavigationButton("Tồn kho & cảnh báo");
+        btn_store_stockmgmt.addActionListener(this::btn_store_stockmgmt_clicked);
+        
         btn_store_customermgmt = new NavigationButton("Khách hàng");
+        btn_store_customermgmt.addActionListener(this::btn_store_customermgmt_clicked);
+        
         btn_store_employeemgmt = new NavigationButton("Nhân viên & ca làm");
+        btn_store_employeemgmt.addActionListener(this::btn_store_employeemgmt_clicked);
+        
         btn_store_statistics = new NavigationButton("Báo cáo & thống kê");
+        btn_store_statistics.addActionListener(this::btn_store_statistics_clicked);
+        
         btn_store_settings = new NavigationButton("Cài đặt");
+        btn_store_settings.addActionListener(this::btn_store_settings_clicked);    
         
         lb_store_accname = new JLabel("account_name");
         lb_store_accname.setFont(fnt_subtitle);
@@ -272,6 +364,10 @@ public class StoreMgmtSys extends JFrame {
         btn_store_logout.addActionListener(this::btn_store_logout_clicked);
         
         // Page initialization
+        
+        pn_overview = new Overview(() -> pn_overview_btn_selling_clicked());
+        pn_store_content.add(pn_overview, "OVERVIEW");
+        pn_overview.set_date(date_format.format(current_date));
         
         pn_productmgmt = new ProductMgmt();
         pn_store_content.add(pn_productmgmt, "PRODUCT");
@@ -381,5 +477,6 @@ public class StoreMgmtSys extends JFrame {
     private JLabel lb_store_accrole;
     private JButton btn_store_logout;
     private ProductMgmt pn_productmgmt;
+    private Overview pn_overview;
     // </editor-fold>
 }
