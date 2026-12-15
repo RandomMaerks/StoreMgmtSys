@@ -183,14 +183,20 @@ public class ProductMgmt extends JPanel {
     
     // <editor-fold defaultstate="collapsed" desc="UI component initialization">  
     @SuppressWarnings("unchecked")
-    private void init_components() {        
+    private void init_components() {
+        Color clr_primary = new Color(20, 98, 57);
+        Color clr_secondary = new Color(131, 153, 58);
+        
+        Font fnt_title = new Font("Segoe UI", Font.BOLD, 24);
+        Font fnt_subtitle = new Font("Segoe UI", Font.BOLD, 16);
+        
         // Object initialization    
         
         pn_search = new JPanel();
         pn_search.setBackground(Color.LIGHT_GRAY);
         
         lb_title = new JLabel("Hàng hoá & danh mục");
-        lb_title.setFont(new java.awt.Font("Segoe UI", 1, 24));
+        lb_title.setFont(fnt_title);
         
         lb_search = new JLabel("Tìm kiếm:");
         
