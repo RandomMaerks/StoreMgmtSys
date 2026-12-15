@@ -189,60 +189,22 @@ public class StoreMgmtSys extends JFrame {
     private void set_page(String page) {
         CardLayout cl = (CardLayout) pn_store_content.getLayout();
         cl.show(pn_store_content, page);
+        highlight_navbtns(page);
     }
     
-    private void btn_store_overview_clicked(ActionEvent event) {
-        set_page("OVERVIEW");
-        highlight_navbtns("OVERVIEW");
-    }
-    private void btn_store_productmgmt_clicked(ActionEvent event) {
-        set_page("PRODUCT");
-        highlight_navbtns("PRODUCT");
-    }
-    public void pn_overview_btn_selling_clicked() {
-        set_page("PRODUCT");
-        highlight_navbtns("PRODUCT");
-    }
-    private void btn_store_sellingmgmt_clicked(ActionEvent event) {
-        set_page("SELLING");
-        highlight_navbtns("SELLING");
-    }
-    private void btn_store_stockmgmt_clicked(ActionEvent event) {
-        set_page("STOCK");
-        highlight_navbtns("STOCK");
-    }
-    private void btn_store_customermgmt_clicked(ActionEvent event) {
-        set_page("CUSTOMER");
-        highlight_navbtns("CUSTOMER");
-    }
-    private void btn_store_employeemgmt_clicked(ActionEvent event) {
-        set_page("EMPLOYEE");
-        highlight_navbtns("EMPLOYEE");
-    }
-    private void btn_store_statistics_clicked(ActionEvent event) {
-        set_page("STATISTICS");
-        highlight_navbtns("STATISTICS");
-    }
-    private void btn_store_settings_clicked(ActionEvent event) {
-        set_page("SETTINGS");
-        highlight_navbtns("SETTINGS");
-    }
-    private void btn_store_importproduct_clicked(ActionEvent e) {
-        set_page("IMPORT");
-        highlight_navbtns("IMPORT");
-    }
-    private void btn_store_exportproduct_clicked(ActionEvent e) {
-        set_page("EXPORT");
-        highlight_navbtns("EXPORT");
-    }
-    private void btn_store_vendormgmt_clicked(ActionEvent e) {
-        set_page("VENDOR");
-        highlight_navbtns("VENDOR");
-    }
-    private void btn_store_shiftmgmt_clicked(ActionEvent e) {
-        set_page("SHIFT");
-        highlight_navbtns("SHIFT");
-    }
+    private void btn_store_overview_clicked(ActionEvent event) { set_page("OVERVIEW"); }
+    private void btn_store_productmgmt_clicked(ActionEvent event) { set_page("PRODUCT"); }
+    public void pn_overview_btn_selling_clicked() { set_page("PRODUCT"); }
+    private void btn_store_sellingmgmt_clicked(ActionEvent event) { set_page("SELLING"); }
+    private void btn_store_stockmgmt_clicked(ActionEvent event) { set_page("STOCK"); }
+    private void btn_store_customermgmt_clicked(ActionEvent event) { set_page("CUSTOMER"); }
+    private void btn_store_employeemgmt_clicked(ActionEvent event) { set_page("EMPLOYEE"); }
+    private void btn_store_statistics_clicked(ActionEvent event) { set_page("STATISTICS"); }
+    private void btn_store_settings_clicked(ActionEvent event) { set_page("SETTINGS"); }
+    private void btn_store_importproduct_clicked(ActionEvent event) { set_page("IMPORT"); }
+    private void btn_store_exportproduct_clicked(ActionEvent event) { set_page("EXPORT"); }
+    private void btn_store_vendormgmt_clicked(ActionEvent event) { set_page("VENDOR"); }
+    private void btn_store_shiftmgmt_clicked(ActionEvent event) { set_page("SHIFT"); }
     
     public static void main(String[] args) {
         java.awt.EventQueue.invokeLater(() -> new StoreMgmtSys().setVisible(true));
