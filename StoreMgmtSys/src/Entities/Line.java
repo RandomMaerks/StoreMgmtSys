@@ -34,4 +34,8 @@ public class Line {
         }
         this.discount = discount;
     }
+    
+    public int total(){
+        return quantity * product.get_selling_price();
+    }
 }

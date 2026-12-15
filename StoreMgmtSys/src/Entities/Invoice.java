@@ -43,4 +43,12 @@ public class Invoice {
         lines.remove(index);
     }
     public int get_line_count() { return lines.size(); }
+    
+    public int get_total() {
+        int total = 0;
+        for (Line l : lines) {
+            total += l.total();
+        }
+        return total;
+    }
 }

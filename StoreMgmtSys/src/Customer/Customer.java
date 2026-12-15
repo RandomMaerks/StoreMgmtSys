@@ -4,47 +4,45 @@
  */
 package Customer;
 
+import Entities.Invoice;
+import java.util.ArrayList;
+
 /**
  *
  * @author Admin
  */
 public class Customer {
-    public String full_name;
+    public String name;
     public String phone;
-    public String rank;
-    public int number_bill;
-    public int total_bill;
+    public String permission_level;
+    public ArrayList<Invoice> invoices = new ArrayList<>();
     public int point;
     public int debts;
-
-    public Customer(String full_name, String phone, String rank, int number_bill, int total_bill, int point, int debts) {
-        this.full_name = full_name;
+    
+    public Customer(){
+        this.name = "";
+        this.phone = "";
+        this.point = 0;
+        this.debts = 0;
+    }
+    public Customer(String name, String phone, int point, int debts) {
+        this.name = name;
         this.phone = phone;
-        this.rank = rank;
-        this.number_bill = number_bill;
-        this.total_bill = total_bill;
         this.point = point;
         this.debts = debts;
     }
 
-    public String get_full_name() {
-        return full_name;
+    public String get_name() {
+        return name;
     }
 
     public String get_phone() {
         return phone;
     }
 
-    public String get_rank() {
-        return rank;
-    }
 
-    public int get_number_bill() {
-        return number_bill;
-    }
-
-    public int get_total_bill() {
-        return total_bill;
+    public Invoice get_invoice(int index) {
+        return invoices.get(index);
     }
 
     public int get_point() {
@@ -55,31 +53,32 @@ public class Customer {
         return debts;
     }
 
-    public void setFull_name(String full_name) {
-        this.full_name = full_name;
+    public void set_name(String name) {
+        this.name = name;
     }
 
-    public void setPhone(String phone) {
+    public void set_phone(String phone) {
         this.phone = phone;
     }
 
-    public void setRank(String rank) {
-        this.rank = rank;
+
+    public void add_invoice(Invoice invoice) {
+        this.invoices.add(invoice);
+    }
+    
+    public int get_total_spending() {
+        int total = 0;
+        for (Invoice i : invoices) {
+            total +=i.get_total();
+        }
+        return total;
     }
 
-    public void setNumber_bill(int number_bill) {
-        this.number_bill = number_bill;
-    }
-
-    public void setTotal_bill(int total_bill) {
-        this.total_bill = total_bill;
-    }
-
-    public void setPoint(int point) {
+    public void set_point(int point) {
         this.point = point;
     }
 
-    public void setDebts(int debts) {
+    public void set_debts(int debts) {
         this.debts = debts;
     }
     
