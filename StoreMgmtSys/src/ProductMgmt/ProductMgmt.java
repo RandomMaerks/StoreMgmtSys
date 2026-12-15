@@ -177,10 +177,6 @@ public class ProductMgmt extends JPanel {
         }
     }
     
-    public static void main(String[] args) {
-        java.awt.EventQueue.invokeLater(() -> new ProductMgmt().setVisible(true));
-    }
-    
     // <editor-fold defaultstate="collapsed" desc="UI component initialization">  
     @SuppressWarnings("unchecked")
     private void init_components() {
