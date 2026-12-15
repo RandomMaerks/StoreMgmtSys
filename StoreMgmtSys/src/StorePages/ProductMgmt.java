@@ -1,19 +1,19 @@
 package StorePages;
 
 import Entities.Product;
+
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.event.*;
+
 import java.util.ArrayList;
-import java.util.List;
+
 import javax.swing.*;
-import javax.swing.plaf.FontUIResource;
 import javax.swing.table.DefaultTableModel;
 
 public class ProductMgmt extends JPanel {
-    List<Product> product_list = new ArrayList<>();
+    ArrayList<Product> product_list = new ArrayList<>();
     private static int selected_row = 0;
-    private static boolean is_row_selected = false;
     
     public ProductMgmt() {
         init_components();
@@ -36,15 +36,25 @@ public class ProductMgmt extends JPanel {
     }
     
     public void view_selected_row_data() {
-        Product p = product_list.get(selected_row);
-        
-        this.tf_prod_name.setText(p.get_name());
-        this.tf_prod_id.setText(p.get_id());
-        this.tf_prod_barcode.setText(p.get_barcode());
-        this.tf_prod_selling_price.setText("" + p.get_selling_price());
-        this.tf_prod_purchase_price.setText("" + p.get_purchase_price());
-        this.tf_prod_quantity.setText("" + p.get_quantity());
-        this.tf_prod_status.setText(p.get_status());
+        try {
+            Product p = product_list.get(selected_row);
+
+            this.tf_prod_name.setText(p.get_name());
+            this.tf_prod_id.setText(p.get_id());
+            this.tf_prod_barcode.setText(p.get_barcode());
+            this.tf_prod_selling_price.setText("" + p.get_selling_price());
+            this.tf_prod_purchase_price.setText("" + p.get_purchase_price());
+            this.tf_prod_quantity.setText("" + p.get_quantity());
+            this.tf_prod_status.setText(p.get_status());
+        } catch (IndexOutOfBoundsException e) {
+            this.tf_prod_name.setText("");
+            this.tf_prod_id.setText("");
+            this.tf_prod_barcode.setText("");
+            this.tf_prod_selling_price.setText("");
+            this.tf_prod_purchase_price.setText("");
+            this.tf_prod_quantity.setText("");
+            this.tf_prod_status.setText("");
+        }
         
         activate_edit_buttons(false);
     }
@@ -53,16 +63,16 @@ public class ProductMgmt extends JPanel {
         DefaultTableModel model = (DefaultTableModel) this.tb_products.getModel();
         model.setNumRows(0);
         int n = 1;
-        for (Product x : product_list) {
+        for (Product p : product_list) {
             model.addRow(new Object[] {
                 n++,
-                x.get_id(),
-                x.get_barcode(),
-                x.get_name(),
-                String.format("%,d VND", x.get_selling_price()).replace(",", "."),
-                String.format("%,d VND", x.get_purchase_price()).replace(",", "."),
-                x.get_quantity(),
-                x.get_status()
+                p.get_id(),
+                p.get_barcode(),
+                p.get_name(),
+                String.format("%,d VND", p.get_selling_price()).replace(",", "."),
+                String.format("%,d VND", p.get_purchase_price()).replace(",", "."),
+                p.get_quantity(),
+                p.get_status()
             });
         }
         
@@ -112,9 +122,7 @@ public class ProductMgmt extends JPanel {
     private void btn_save_clicked(ActionEvent event) {
         Product new_product = get_selected_product();
 
-        if (!is_row_selected) { product_list.add(new_product); }
-        else { product_list.set(selected_row, new_product); }
-        is_row_selected = false;
+        product_list.set(selected_row, new_product);
         
         view_selected_row_data();
         view_table();
@@ -124,13 +132,11 @@ public class ProductMgmt extends JPanel {
     
     private void tb_products_mouse_clicked(MouseEvent event) {
         selected_row = this.tb_products.getSelectedRow();
-        is_row_selected = true;
         view_selected_row_data();
     }
     
     private void tb_products_key_released(KeyEvent event) {
         selected_row = this.tb_products.getSelectedRow();
-        is_row_selected = true;
         view_selected_row_data();
     }
     
@@ -138,7 +144,6 @@ public class ProductMgmt extends JPanel {
         Product new_product = new Product();
         product_list.add(new_product);
         selected_row = product_list.size() - 1;
-        is_row_selected = true;
         view_table();
         
         this.tf_prod_name.setText("");
@@ -231,9 +236,6 @@ public class ProductMgmt extends JPanel {
         tb_products.setModel(new javax.swing.table.DefaultTableModel(
             new Object[][] {
                 {null, null, null, null, null, null, null, null},
-                {null, null, null, null, null, null, null, null},
-                {null, null, null, null, null, null, null, null},
-                {null, null, null, null, null, null, null, null}
             },
             new String[] {
                 "STT",
@@ -260,8 +262,8 @@ public class ProductMgmt extends JPanel {
         });
         tb_products.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_ALL_COLUMNS);
         
-        sp_table_product = new JScrollPane();
-        sp_table_product.setViewportView(tb_products);
+        sp_table_products = new JScrollPane();
+        sp_table_products.setViewportView(tb_products);
         
         // Search layout setup
         
@@ -390,13 +392,13 @@ public class ProductMgmt extends JPanel {
             gl_main.createParallelGroup(GroupLayout.Alignment.LEADING)
             .addComponent(lb_title)
             .addComponent(pn_search)
-            .addComponent(sp_table_product)
+            .addComponent(sp_table_products)
         );
         gl_main.setVerticalGroup(
             gl_main.createSequentialGroup()
             .addComponent(lb_title)
             .addComponent(pn_search)
-            .addComponent(sp_table_product)
+            .addComponent(sp_table_products)
         );
     }
     // </editor-fold>
@@ -425,6 +427,6 @@ public class ProductMgmt extends JPanel {
     private JButton btn_cancel;
     private JButton btn_delete;
     private JTable tb_products;
-    private JScrollPane sp_table_product;
+    private JScrollPane sp_table_products;
     // </editor-fold>
 }

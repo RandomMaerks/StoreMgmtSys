@@ -1,9 +1,6 @@
 package StoreMgmtSys;
 
 import Accounts.Account;
-import StorePages.ProductMgmt;
-import StorePages.Overview;
-import StorePages.Settings;
 
 import java.awt.CardLayout;
 import java.awt.Color;
@@ -137,20 +134,51 @@ public class StoreMgmtSys extends JFrame {
     
     private void highlight_navbtns(String page) {
         btn_store_overview.set_activated(false);
-        btn_store_productmgmt.set_activated(false);
         btn_store_sellingmgmt.set_activated(false);
+        btn_store_productmgmt.set_activated(false);
         btn_store_stockmgmt.set_activated(false);
+        btn_store_importproduct.set_activated(false);
+        btn_store_exportproduct.set_activated(false);
         btn_store_customermgmt.set_activated(false);
-        btn_store_employeemgmt.set_activated(false);
+        btn_store_vendormgmt.set_activated(false);
         btn_store_statistics.set_activated(false);
+        btn_store_employeemgmt.set_activated(false);
+        btn_store_shiftmgmt.set_activated(false);
         btn_store_settings.set_activated(false);
         
         switch (page) {
             case "OVERVIEW":
                 btn_store_overview.set_activated(true);
                 break;
+            case "SELLING":
+                btn_store_sellingmgmt.set_activated(true);
+                break;
             case "PRODUCT":
                 btn_store_productmgmt.set_activated(true);
+                break;
+            case "STOCK":
+                btn_store_stockmgmt.set_activated(true);
+                break;
+            case "IMPORT":
+                btn_store_importproduct.set_activated(true);
+                break;
+            case "EXPORT":
+                btn_store_exportproduct.set_activated(true);
+                break;
+            case "CUSTOMER":
+                btn_store_customermgmt.set_activated(true);
+                break;
+            case "VENDOR":
+                btn_store_vendormgmt.set_activated(true);
+                break;
+            case "STATISTICS":
+                btn_store_statistics.set_activated(true);
+                break;
+            case "EMPLOYEE":
+                btn_store_employeemgmt.set_activated(true);
+                break;
+            case "SHIFT":
+                btn_store_shiftmgmt.set_activated(true);
                 break;
             case "SETTINGS":
                 btn_store_settings.set_activated(true);
@@ -198,6 +226,22 @@ public class StoreMgmtSys extends JFrame {
     private void btn_store_settings_clicked(ActionEvent event) {
         set_page("SETTINGS");
         highlight_navbtns("SETTINGS");
+    }
+    private void btn_store_importproduct_clicked(ActionEvent e) {
+        set_page("IMPORT");
+        highlight_navbtns("IMPORT");
+    }
+    private void btn_store_exportproduct_clicked(ActionEvent e) {
+        set_page("EXPORT");
+        highlight_navbtns("EXPORT");
+    }
+    private void btn_store_vendormgmt_clicked(ActionEvent e) {
+        set_page("VENDOR");
+        highlight_navbtns("VENDOR");
+    }
+    private void btn_store_shiftmgmt_clicked(ActionEvent e) {
+        set_page("SHIFT");
+        highlight_navbtns("SHIFT");
     }
     
     public static void main(String[] args) {
@@ -332,26 +376,38 @@ public class StoreMgmtSys extends JFrame {
         lb_store_title.setFont(fnt_title);
         lb_store_title.setForeground(Color.WHITE);
         
-        btn_store_productmgmt = new NavigationButton("Hàng hoá & Danh mục");
-        btn_store_productmgmt.addActionListener(this::btn_store_productmgmt_clicked);
-        
         btn_store_overview = new NavigationButton("Tổng quan");
         btn_store_overview.addActionListener(this::btn_store_overview_clicked);
         
         btn_store_sellingmgmt = new NavigationButton("Bán hàng (POS)");
         btn_store_sellingmgmt.addActionListener(this::btn_store_sellingmgmt_clicked);
         
+        btn_store_productmgmt = new NavigationButton("Hàng hoá & Danh mục");
+        btn_store_productmgmt.addActionListener(this::btn_store_productmgmt_clicked);
+        
         btn_store_stockmgmt = new NavigationButton("Tồn kho & cảnh báo");
         btn_store_stockmgmt.addActionListener(this::btn_store_stockmgmt_clicked);
+        
+        btn_store_importproduct = new NavigationButton("Nhập hàng");
+        btn_store_importproduct.addActionListener(this::btn_store_importproduct_clicked);
+        
+        btn_store_exportproduct = new NavigationButton("Xuất hàng");
+        btn_store_exportproduct.addActionListener(this::btn_store_exportproduct_clicked);
         
         btn_store_customermgmt = new NavigationButton("Khách hàng");
         btn_store_customermgmt.addActionListener(this::btn_store_customermgmt_clicked);
         
-        btn_store_employeemgmt = new NavigationButton("Nhân viên & ca làm");
-        btn_store_employeemgmt.addActionListener(this::btn_store_employeemgmt_clicked);
+        btn_store_vendormgmt = new NavigationButton("Nhà cung cấp");
+        btn_store_vendormgmt.addActionListener(this::btn_store_vendormgmt_clicked);
         
         btn_store_statistics = new NavigationButton("Báo cáo & thống kê");
         btn_store_statistics.addActionListener(this::btn_store_statistics_clicked);
+        
+        btn_store_employeemgmt = new NavigationButton("Nhân viên & ca làm");
+        btn_store_employeemgmt.addActionListener(this::btn_store_employeemgmt_clicked);
+        
+        btn_store_shiftmgmt = new NavigationButton("Ca làm của tôi");
+        btn_store_shiftmgmt.addActionListener(this::btn_store_shiftmgmt_clicked);
         
         btn_store_settings = new NavigationButton("Cài đặt");
         btn_store_settings.addActionListener(this::btn_store_settings_clicked);    
@@ -369,14 +425,41 @@ public class StoreMgmtSys extends JFrame {
         
         // Page initialization
         
-        pn_overview = new Overview(() -> pn_overview_btn_selling_clicked());
+        pn_overview = new StorePages.Overview(() -> pn_overview_btn_selling_clicked());
         pn_store_content.add(pn_overview, "OVERVIEW");
         pn_overview.set_date(date_format.format(current_date));
         
-        pn_productmgmt = new ProductMgmt();
+        pn_sellingmgmt = new StorePages.SellingMgmt();
+        pn_store_content.add(pn_sellingmgmt, "SELLING");
+        
+        pn_productmgmt = new StorePages.ProductMgmt();
         pn_store_content.add(pn_productmgmt, "PRODUCT");
         
-        pn_settings = new Settings();
+        pn_stockmgmt = new StorePages.StockMgmt();
+        pn_store_content.add(pn_stockmgmt, "STOCK");
+        
+        pn_importproduct = new StorePages.ImportProduct();
+        pn_store_content.add(pn_importproduct, "IMPORT");
+        
+        pn_exportproduct = new StorePages.ExportProduct();
+        pn_store_content.add(pn_exportproduct, "EXPORT");
+        
+        pn_customermgmt = new StorePages.CustomerMgmt();
+        pn_store_content.add(pn_customermgmt, "CUSTOMER");
+        
+        pn_vendormgmt = new StorePages.VendorMgmt();
+        pn_store_content.add(pn_vendormgmt, "VENDOR");
+        
+        pn_statistics = new StorePages.Statistics();
+        pn_store_content.add(pn_statistics, "STATISTICS");
+        
+        pn_employeemgmt = new StorePages.EmployeeMgmt();
+        pn_store_content.add(pn_employeemgmt, "EMPLOYEE");
+        
+        pn_shiftmgmt = new StorePages.CurrentShiftMgmt();
+        pn_store_content.add(pn_shiftmgmt, "SHIFT");
+        
+        pn_settings = new StorePages.Settings();
         pn_store_content.add(pn_settings, "SETTINGS");
         
         // Navigation buttons layout setup
@@ -389,23 +472,31 @@ public class StoreMgmtSys extends JFrame {
         gl_store_navbtns.setHorizontalGroup(
             gl_store_navbtns.createParallelGroup(GroupLayout.Alignment.LEADING)
             .addComponent(btn_store_overview, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addComponent(btn_store_productmgmt, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addComponent(btn_store_sellingmgmt, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(btn_store_productmgmt, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addComponent(btn_store_stockmgmt, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(btn_store_importproduct, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(btn_store_exportproduct, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addComponent(btn_store_customermgmt, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addComponent(btn_store_employeemgmt, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(btn_store_vendormgmt, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addComponent(btn_store_statistics, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(btn_store_employeemgmt, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(btn_store_shiftmgmt, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addComponent(btn_store_settings, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
         gl_store_navbtns.setVerticalGroup(
             gl_store_navbtns.createSequentialGroup()
             .addComponent(btn_store_overview)
-            .addComponent(btn_store_productmgmt)
             .addComponent(btn_store_sellingmgmt)
+            .addComponent(btn_store_productmgmt)
             .addComponent(btn_store_stockmgmt)
+            .addComponent(btn_store_importproduct)
+            .addComponent(btn_store_exportproduct)
             .addComponent(btn_store_customermgmt)
-            .addComponent(btn_store_employeemgmt)
+            .addComponent(btn_store_vendormgmt)
             .addComponent(btn_store_statistics)
+            .addComponent(btn_store_employeemgmt)
+            .addComponent(btn_store_shiftmgmt)
             .addComponent(btn_store_settings)
         );
         
@@ -476,15 +567,28 @@ public class StoreMgmtSys extends JFrame {
     private NavigationButton btn_store_sellingmgmt;
     private NavigationButton btn_store_productmgmt;
     private NavigationButton btn_store_stockmgmt;
+    private NavigationButton btn_store_importproduct;
+    private NavigationButton btn_store_exportproduct;
     private NavigationButton btn_store_customermgmt;
-    private NavigationButton btn_store_employeemgmt;
+    private NavigationButton btn_store_vendormgmt;
     private NavigationButton btn_store_statistics;
+    private NavigationButton btn_store_employeemgmt;
+    private NavigationButton btn_store_shiftmgmt;
     private NavigationButton btn_store_settings;
     private JLabel lb_store_accname;
     private JLabel lb_store_accrole;
     private JButton btn_store_logout;
-    private ProductMgmt pn_productmgmt;
-    private Overview pn_overview;
-    private Settings pn_settings;
+    private StorePages.Overview pn_overview;
+    private StorePages.SellingMgmt pn_sellingmgmt;
+    private StorePages.ProductMgmt pn_productmgmt;
+    private StorePages.StockMgmt pn_stockmgmt;
+    private StorePages.ImportProduct pn_importproduct;
+    private StorePages.ExportProduct pn_exportproduct;
+    private StorePages.CustomerMgmt pn_customermgmt;
+    private StorePages.VendorMgmt pn_vendormgmt;
+    private StorePages.Statistics pn_statistics;
+    private StorePages.EmployeeMgmt pn_employeemgmt;
+    private StorePages.CurrentShiftMgmt pn_shiftmgmt;
+    private StorePages.Settings pn_settings;
     // </editor-fold>
 }

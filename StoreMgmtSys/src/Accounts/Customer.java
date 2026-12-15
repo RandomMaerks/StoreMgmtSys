@@ -5,17 +5,23 @@
 package Accounts;
 
 import Entities.Invoice;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 
 /**
  *
  * @author Admin
  */
 public class Customer {
-    public String name = "";
-    public String phone = "";
-    public int point = 0;
-    public int debts = 0;
+    private String name = "";
+    private String phone = "";
+    private String address = "";
+    private Date birthday = new Date(0);
+    private int debt = 0;
+    
+    SimpleDateFormat date_format = new SimpleDateFormat("dd/MM/yyyy");
     
     public ArrayList<Invoice> invoices = new ArrayList<>();
     
@@ -25,28 +31,59 @@ public class Customer {
         this.name = name;
         this.phone = phone;
     }
-    public Customer(String name, String phone, int point, int debts) {
+    public Customer(String name, String phone, String address, String birthday) {
         this.name = name;
         this.phone = phone;
-        this.point = point;
-        this.debts = debts;
+        this.address = address;
+        set_birthday(birthday);
+    }
+    public Customer(String name, String phone, String address, Date birthday) {
+        this.name = name;
+        this.phone = phone;
+        this.address = address;
+        this.birthday = birthday;
     }
     
     // Getter methods
     public String get_name() { return name; }
     public String get_phone() { return phone; }
-    public int get_point() { return point; }
-    public int get_debts() { return debts; }
+    public String get_address() { return address; }
+    public String get_birthday() { return date_format.format(birthday); }
+    public int get_debts() { return debt; }
     
     // Setter methods
     public void set_name(String name) { this.name = name; }
     public void set_phone(String phone) { this.phone = phone; }
-    public void set_point(int point) { this.point = point; }
-    public void set_debts(int debts) { this.debts = debts; }
+    public void set_address(String address) { this.address = address; }
+    public void set_birthday(Date birthday) { this.birthday = birthday; }
+    public void set_birthday(String birthday) {
+        try { 
+            this.birthday = date_format.parse(birthday);
+        } catch (ParseException e) {
+            System.getLogger(Customer.class.getName()).log(System.Logger.Level.ERROR, (String) null, e);
+        }
+    }
+    public void set_debts(int debt) { this.debt = debt; }
+    
+    // Rank
+    public int get_points() {
+        int spending = get_total_spending();
+        double points = spending / 10000;
+        return (int) points;
+    }
+    public String get_rank() {
+        int points = get_points();
+        
+        if (50 <= points && points < 200) return "Bạc";
+        else if (200 <= points && points < 500) return "Vàng";
+        else if (500 <= points) return "Kim cương";
+        else return "Thành viên";
+    }
 
     // Invoices
     public void add_invoice(Invoice invoice) { this.invoices.add(invoice); }
     public Invoice get_invoice(int index) { return invoices.get(index); }
+    public int get_invoice_count() { return invoices.size(); }
     public int get_total_spending() {
         int total = 0;
         for (Invoice i : invoices) {
