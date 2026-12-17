@@ -1,6 +1,7 @@
 package StorePages;
 
 import Entities.Product;
+import StoreMgmtSys.Data;
 
 import java.awt.Color;
 import java.awt.Font;
@@ -12,22 +13,12 @@ import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 
 public class ProductMgmt extends JPanel {
-    ArrayList<Product> product_list = new ArrayList<>();
+    protected Data data = null;
     private static int selected_row = 0;
     
-    public ProductMgmt() {
+    public ProductMgmt(Data data) {
+        this.data = data;
         init_components();
-        
-        product_list.add(new Product("0000001", "260300001", "Bánh mỳ Anh Đức", 15000, 10000, 30, "Đang bán"));
-        product_list.add(new Product("0000002", "260300002", "Bánh rán Bảo Bảo", 13900, 6999, 53, "Đang bán"));
-        product_list.add(new Product("0000003", "260300003", "Bánh tráng trộn Ngọc Ánh", 20000, 18000, 100, "Đang bán"));
-        product_list.add(new Product("0000004", "260300004", "Khoai tây Ngọc Trung", 25290, 12298, 25, "Đang bán"));
-        product_list.add(new Product("0000005", "260300005", "Nem cuộn Văn Tuyên", 17999, 7999, 26, "Đang bán"));
-        product_list.add(new Product("0000006", "260300006", "Nem chua Anh Đức", 5499, 2000, 219, "Đang bán"));
-        product_list.add(new Product("0000007", "260300007", "Chả cá Bảo Bảo", 17000, 8000, 41, "Đang bán"));
-        product_list.add(new Product("0000008", "260300008", "Thịt bò Ngọc Trung", 15000, 12000, 45, "Đang bán"));
-        product_list.add(new Product("0000009", "260300009", "Kem tràng tiền Ngọc Ánh", 35000, 30000, 37, "Đang bán"));
-        product_list.add(new Product("0000010", "260300010", "Xúc xích lắc Văn Tuyên", 22000, 13000, 123, "Đang bán"));
         
         activate_text_field(false);
         
@@ -37,7 +28,7 @@ public class ProductMgmt extends JPanel {
     
     public void view_selected_row_data() {
         try {
-            Product p = product_list.get(selected_row);
+            Product p = data.product_list.get(selected_row);
 
             this.tf_prod_name.setText(p.get_name());
             this.tf_prod_id.setText(p.get_id());
@@ -63,7 +54,7 @@ public class ProductMgmt extends JPanel {
         DefaultTableModel model = (DefaultTableModel) this.tb_products.getModel();
         model.setNumRows(0);
         int n = 1;
-        for (Product p : product_list) {
+        for (Product p : data.product_list) {
             model.addRow(new Object[] {
                 n++,
                 p.get_id(),
@@ -122,7 +113,7 @@ public class ProductMgmt extends JPanel {
     private void btn_save_clicked(ActionEvent event) {
         Product new_product = get_selected_product();
 
-        product_list.set(selected_row, new_product);
+        data.product_list.set(selected_row, new_product);
         
         view_selected_row_data();
         view_table();
@@ -142,8 +133,8 @@ public class ProductMgmt extends JPanel {
     
     private void btn_add_clicked(ActionEvent event) {
         Product new_product = new Product();
-        product_list.add(new_product);
-        selected_row = product_list.size() - 1;
+        data.product_list.add(new_product);
+        selected_row = data.product_list.size() - 1;
         view_table();
         
         this.tf_prod_name.setText("");
@@ -173,8 +164,8 @@ public class ProductMgmt extends JPanel {
         );
         
         if (option == JOptionPane.YES_NO_OPTION) {
-            product_list.remove(selected_row);
-            if (selected_row > product_list.size() - 1) selected_row--;
+            data.product_list.remove(selected_row);
+            if (selected_row > data.product_list.size() - 1) selected_row--;
             if (selected_row < 0) selected_row = 0;
             
             view_selected_row_data();

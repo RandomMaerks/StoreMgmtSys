@@ -1,5 +1,7 @@
 package StorePages;
 
+import StoreMgmtSys.Data;
+
 import java.awt.Color;
 import java.awt.Font;
 import javax.swing.*;
@@ -7,8 +9,12 @@ import javax.swing.*;
 import java.awt.event.*;
 
 public class Overview extends JPanel {    
-    public Overview(Runnable callback) {        
-        init_components(callback);
+    public Overview(Data data) {        
+        init_components();
+    }
+    
+    public void set_callback(Runnable callback) {
+        btn_selling.addActionListener(e -> callback.run());
     }
     
     public void set_date(String date) { lb_date.setText("Hôm nay, " + date); }
@@ -20,7 +26,7 @@ public class Overview extends JPanel {
     public void set_prod_nearexpiry(int amount) { lb_prod_nearexpiry.setText(amount + ""); }
     
     // <editor-fold defaultstate="collapsed" desc="UI component initialization"> 
-    private void init_components(Runnable callback) {        
+    private void init_components() {        
         Color clr_primary = new Color(20, 98, 57);
         
         Font fnt_title = new Font("Segoe UI", Font.BOLD, 24);
@@ -37,7 +43,6 @@ public class Overview extends JPanel {
         btn_selling = new JButton("Mở màn hình bán hàng");
         btn_selling.setBackground(clr_primary);
         btn_selling.setForeground(Color.WHITE);
-        btn_selling.addActionListener(e -> callback.run());
         
         lb_profit_current_title = new JLabel("Doanh thu hôm nay");
         lb_profit_total_title = new JLabel("Lợi nhuận gộp");

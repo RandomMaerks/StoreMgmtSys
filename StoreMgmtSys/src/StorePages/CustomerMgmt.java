@@ -1,6 +1,7 @@
 package StorePages;
 
 import Accounts.Customer;
+import StoreMgmtSys.Data;
 
 import java.awt.Color;
 import java.awt.Font;
@@ -12,18 +13,12 @@ import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 
 public class CustomerMgmt extends JPanel {
-    ArrayList<Customer> customer_list = new ArrayList<>();
+    protected Data data = null;
     private static int selected_row = 0;
     
-    public CustomerMgmt() {
+    public CustomerMgmt(Data data) {
+        this.data = data;
         init_components();
-        
-        customer_list.add(new Customer("Trần Văn Thọ", "0917552949"));
-        customer_list.add(new Customer("Nguyễn Thọ Anh Đức", "0392574023"));
-        customer_list.add(new Customer("Nguyễn Gia Bảo", "0273941959"));
-        customer_list.add(new Customer("Đặng Ngọc Ánh", "0649359393"));
-        customer_list.add(new Customer("Phạm Văn Tuyên", "0523294295"));
-        customer_list.add(new Customer("Nguyễn Ngọc Trung", "0548264292"));
     
         activate_text_field(false);
         
@@ -33,7 +28,7 @@ public class CustomerMgmt extends JPanel {
     
     public void view_selected_row_data() {
         try {
-            Customer c = customer_list.get(selected_row);
+            Customer c = data.customer_list.get(selected_row);
 
             this.tf_cust_name.setText(c.get_name());
             this.tf_cust_phone.setText(c.get_phone());
@@ -53,7 +48,7 @@ public class CustomerMgmt extends JPanel {
         DefaultTableModel model = (DefaultTableModel) this.tb_customers.getModel();
         model.setNumRows(0);
         int n = 1;
-        for (Customer c : customer_list) {
+        for (Customer c : data.customer_list) {
             model.addRow(new Object[] {
                 n++,
                 c.get_name(),
@@ -110,8 +105,8 @@ public class CustomerMgmt extends JPanel {
    
     private void btn_add_clicked(ActionEvent event) {
         Customer new_customer = new Customer();
-        customer_list.add(new_customer);
-        selected_row = customer_list.size() - 1;
+        data.customer_list.add(new_customer);
+        selected_row = data.customer_list.size() - 1;
         view_table();
         
         this.tf_cust_name.setText("");
@@ -129,7 +124,7 @@ public class CustomerMgmt extends JPanel {
     private void btn_save_clicked(ActionEvent event) {
         Customer new_customer = get_selected_customer();
 
-        customer_list.set(selected_row, new_customer);
+        data.customer_list.set(selected_row, new_customer);
         
         view_selected_row_data();
         view_table();
@@ -153,8 +148,8 @@ public class CustomerMgmt extends JPanel {
         );
         
         if (option == JOptionPane.YES_NO_OPTION) {
-            customer_list.remove(selected_row);
-            if (selected_row > customer_list.size() - 1) selected_row--;
+            data.customer_list.remove(selected_row);
+            if (selected_row > data.customer_list.size() - 1) selected_row--;
             if (selected_row < 0) selected_row = 0;
             
             view_selected_row_data();

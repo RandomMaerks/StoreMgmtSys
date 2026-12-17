@@ -1,5 +1,7 @@
 package Entities;
 
+import java.util.ArrayList;
+
 /**
  *
  * @author Admin
@@ -13,6 +15,8 @@ public class Product {
     private int purchase_price = 0;
     private int quantity = 0;
     private String status = "";
+    
+    private static ArrayList<Product> all_products = new ArrayList<>();
     
     // Constructor methods
     public Product() {}
@@ -32,6 +36,8 @@ public class Product {
         set_purchase_price(purchase_price);
         set_quantity(quantity);
         this.status = status;
+        
+        Product.all_products.add(this);
     }
     
     // Setter methods
@@ -68,4 +74,11 @@ public class Product {
     public String get_status() { return status; }
     public int get_selling_price() { return this.selling_price; }
     public int get_quantity() { return this.quantity; }
+    
+    public static Product get_product(String id) {
+        for (Product p : all_products) {
+            if (p.id.equals(id)) return p;
+        }
+        return null;
+    }
 }

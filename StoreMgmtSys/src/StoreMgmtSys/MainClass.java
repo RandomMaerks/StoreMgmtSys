@@ -1,10 +1,144 @@
 package StoreMgmtSys;
 
-import StorePages.ProductMgmt;
+import Accounts.Account;
+import Accounts.Customer;
+import Accounts.Employee;
+import Entities.Invoice;
+import Entities.Line;
+import Entities.Product;
+import java.util.ArrayList;
+import java.util.Arrays;
 
 public class MainClass {
-    public static void main(String[] args) {        
-        StoreMgmtSys app = new StoreMgmtSys();
+    static Data d = new Data();
+    
+    public static void main(String[] args) {
+        setup_data();
+        
+        StoreMgmtSys app = new StoreMgmtSys(d);
         app.setVisible(true);
+    }
+    
+    private static void setup_data() {
+        d.account_list.add(new Account("admin", "admin123", "Chủ tiệm", 3));
+        d.account_list.add(new Account("thungan", "12345678", "Nguyễn Thu Ngân", 2));
+        
+        d.customer_list.add(new Customer("Trần Văn Thọ", "0917552949"));
+        d.customer_list.add(new Customer("Nguyễn Thọ Anh Đức", "0392574023"));
+        d.customer_list.add(new Customer("Nguyễn Gia Bảo", "0273941959"));
+        d.customer_list.add(new Customer("Đặng Ngọc Ánh", "0649359393"));
+        d.customer_list.add(new Customer("Phạm Văn Tuyên", "0523294295"));
+        d.customer_list.add(new Customer("Nguyễn Ngọc Trung", "0548264292"));
+        
+        d.product_list.add(new Product("0001", "260300001", "Bánh mỳ Anh Đức", 15000, 10000, 30, "Đang bán"));
+        d.product_list.add(new Product("0002", "260300002", "Bánh rán Bảo Bảo", 13000, 10000, 53, "Đang bán"));
+        d.product_list.add(new Product("0003", "260300003", "Bánh tráng trộn Ngọc Ánh", 20000, 18000, 100, "Đang bán"));
+        d.product_list.add(new Product("0004", "260300004", "Khoai tây Ngọc Trung", 17000, 12000, 25, "Đang bán"));
+        d.product_list.add(new Product("0005", "260300005", "Nem cuộn Văn Tuyên", 17000, 10000, 26, "Đang bán"));
+        d.product_list.add(new Product("0006", "260300006", "Nem chua Anh Đức", 30000, 26000, 219, "Đang bán"));
+        d.product_list.add(new Product("0007", "260300007", "Chả cá Bảo Bảo", 17000, 10000, 41, "Đang bán"));
+        d.product_list.add(new Product("0008", "260300008", "Thịt bò Ngọc Trung", 15000, 12000, 45, "Đang bán"));
+        d.product_list.add(new Product("0009", "260300009", "Kem tràng tiền Ngọc Ánh", 35000, 30000, 37, "Đang bán"));
+        d.product_list.add(new Product("0010", "260300010", "Xúc xích lắc Văn Tuyên", 22000, 13000, 123, "Đang bán"));
+        d.product_list.add(new Product("0011", "260300011", "Bánh Oreo vị vani 133g", 19000, 14000, 24, "Đang bán"));
+        d.product_list.add(new Product("0012", "260300012", "Bánh quy bơ Cosy 360g", 52000, 38000, 4, "Đang bán"));
+        d.product_list.add(new Product("0013", "260300013", "Kẹo Alpenliebe 120g", 23000, 16000, 20, "Đang bán"));
+        d.product_list.add(new Product("0014", "260300014", "Snack Oishi tôm cay 40g", 7000, 4500, 85, "Đang bán"));
+        d.product_list.add(new Product("0015", "260300015", "Socola KitKat 4 thanh", 29000, 21000, 0, "Đang bán"));
+        d.product_list.add(new Product("0016", "260300016", "Coca-Cola lon 330ml", 10000, 7500, 120, "Đang bán"));
+        d.product_list.add(new Product("0017", "260300017", "Pepsi chai 1.5L", 21000, 15500, 3, "Đang bán"));
+        d.product_list.add(new Product("0018", "260300018", "Nước suối Aquafina 500ml", 6000, 3800, 160, "Đang bán"));
+        d.product_list.add(new Product("0019", "260300019", "Trà xanh 0 độ 455ml", 10000, 6500, 56, "Đang bán"));
+        d.product_list.add(new Product("0020", "260300020", "Sting dâu 330ml", 10000, 7000, 41, "Đang bán"));
+        d.product_list.add(new Product("0021", "260300021", "Nước mắm Nam Ngư 500ml", 42000, 32000, 15, "Đang bán"));
+        d.product_list.add(new Product("0022", "260300022", "Muối I-ốt 500g", 6000, 3500, 30, "Đang bán"));
+        d.product_list.add(new Product("0023", "260300023", "Đường cát trắng", 25000, 19000, 42, "Đang bán"));
+        d.product_list.add(new Product("0024", "260300024", "Bột ngọt Ajinomoto 400g", 36000, 27000, 5, "Đang bán"));
+        d.product_list.add(new Product("0025", "260300025", "Dầu ăn Simply 1L", 62000, 48000, 18, "Đang bán"));
+        d.product_list.add(new Product("0026", "260300026", "Hạt nêm Knorr 900g", 74000, 56000, 12, "Đang bán"));
+        d.product_list.add(new Product("0027", "260300027", "Mì Hảo Hảo tôm chua cay", 4500, 3300, 210, "Đang bán"));
+        d.product_list.add(new Product("0028", "260300028", "Thùng mì Hảo Hảo (30 gói)", 128000, 98000, 6, "Đang bán"));
+        d.product_list.add(new Product("0029", "260300029", "Mì Omachi sườn hầm", 8500, 6200, 70, "Đang bán"));
+        d.product_list.add(new Product("0030", "260300030", "Gạo ST25", 32000, 24000, 96, "Đang bán"));
+        d.product_list.add(new Product("0031", "260300031", "Sữa Vinamilk hộp 180ml", 8500, 6200, 26, "Đang bán"));
+        d.product_list.add(new Product("0032", "260300032", "Sữa đặc Ông Thọ", 26000, 19500, 18, "Đang bán"));
+        d.product_list.add(new Product("0033", "260300033", "Sữa chua uống Probi", 6500, 4200, 18, "Đang bán"));
+        d.product_list.add(new Product("0034", "260300034", "Nước rửa chén Sunlight 750ml", 39000, 29000, 20, "Đang bán"));
+        d.product_list.add(new Product("0035", "260300035", "Giấy vệ sinh Pulppy 10 cuộn", 62000, 46000, 14, "Đang bán"));
+        d.product_list.add(new Product("0036", "260300036", "Bột giặt Omo 800g", 55000, 41000, 11, "Đang bán"));
+        
+        d.employee_list.add(new Employee("Chủ tiệm", "0912345678", d.account_list.get(0)));
+        d.employee_list.add(new Employee("Nguyễn Thu Ngân", "0987654321", d.account_list.get(1)));
+        d.employee_list.add(new Employee("Trần Minh Lan", "0918273645"));
+        
+        d.invoice_list.add(new Invoice(
+            d.customer_list.get(0), d.employee_list.get(1), "19:02:10 17/12/2026", "Thành công",
+            new ArrayList<>(Arrays.asList(
+                new Line(Product.get_product("0018"), 2),
+                new Line(Product.get_product("0023"), 1),
+                new Line(Product.get_product("0024"), 1)
+            ))
+        ));
+        d.invoice_list.add(new Invoice(
+            d.customer_list.get(3), d.employee_list.get(1), "14:42:54 16/12/2026", "Thành công",
+            new ArrayList<>(Arrays.asList(
+                new Line(Product.get_product("0002"), 1),
+                new Line(Product.get_product("0010"), 1),
+                new Line(Product.get_product("0022"), 3),
+                new Line(Product.get_product("0014"), 2),
+                new Line(Product.get_product("0036"), 1)
+            ))
+        ));
+        d.invoice_list.add(new Invoice(
+            d.customer_list.get(5), d.employee_list.get(1), "13:23:59 16/12/2026", "Thành công",
+            new ArrayList<>(Arrays.asList(
+                new Line(Product.get_product("0005"), 2),
+                new Line(Product.get_product("0012"), 1),
+                new Line(Product.get_product("0013"), 1),
+                new Line(Product.get_product("0019"), 1)
+            ))
+        ));
+        d.invoice_list.add(new Invoice(
+            d.customer_list.get(2), d.employee_list.get(1), "09:16:23 16/12/2026", "Thành công",
+            new ArrayList<>(Arrays.asList(
+                new Line(Product.get_product("0002"), 1),
+                new Line(Product.get_product("0004"), 1),
+                new Line(Product.get_product("0007"), 3),
+                new Line(Product.get_product("0014"), 2),
+                new Line(Product.get_product("0016"), 2),
+                new Line(Product.get_product("0018"), 2),
+                new Line(Product.get_product("0023"), 2),
+                new Line(Product.get_product("0029"), 1)
+            ))
+        ));
+        d.invoice_list.add(new Invoice(
+            d.customer_list.get(1), d.employee_list.get(1), "09:12:44 16/12/2026", "Thành công",
+            new ArrayList<>(Arrays.asList(
+                new Line(Product.get_product("0028"), 1),
+                new Line(Product.get_product("0010"), 1)
+            ))
+        ));
+        d.invoice_list.add(new Invoice(
+            d.customer_list.get(4), d.employee_list.get(1), "08:56:23 16/12/2026", "Thành công",
+            new ArrayList<>(Arrays.asList(
+                new Line(Product.get_product("0018"), 5),
+                new Line(Product.get_product("0030"), 1)
+            ))
+        ));
+        d.invoice_list.add(new Invoice(
+            d.customer_list.get(3), d.employee_list.get(1), "09:16:23 16/12/2026", "Thành công",
+            new ArrayList<>(Arrays.asList(
+                new Line(Product.get_product("0001"), 1),
+                new Line(Product.get_product("0032"), 1),
+                new Line(Product.get_product("0012"), 3),
+                new Line(Product.get_product("0015"), 2),
+                new Line(Product.get_product("0018"), 5),
+                new Line(Product.get_product("0013"), 1),
+                new Line(Product.get_product("0005"), 1),
+                new Line(Product.get_product("0023"), 1),
+                new Line(Product.get_product("0007"), 1),
+                new Line(Product.get_product("0009"), 2)                
+            ))
+        ));
     }
 }

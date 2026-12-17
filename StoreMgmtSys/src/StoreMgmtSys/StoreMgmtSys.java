@@ -61,17 +61,16 @@ class NavigationButton extends JButton {
 }
 
 public class StoreMgmtSys extends JFrame {
-    List<Account> account_list = new ArrayList<>();
+    protected Data data = null;
     Account current_account = null;
     
     SimpleDateFormat date_format = new SimpleDateFormat("dd/MM/yyyy");
     Date current_date = new Date();
     
-    public StoreMgmtSys() {
-        init_components();
+    public StoreMgmtSys(Data data) {
+        this.data = data;
         
-        account_list.add(new Account("admin", "admin123", "Chủ tiệm", 3));
-        account_list.add(new Account("thungan", "12345678", "Nguyễn Thu Ngân", 2));
+        init_components();
     }
     
     private void btn_login_clicked(ActionEvent event) {
@@ -84,7 +83,7 @@ public class StoreMgmtSys extends JFrame {
             return;
         }
         
-        for (Account a : account_list) {
+        for (Account a : data.account_list) {
             if (a.is_correct_credentials(username, password)) {
                 current_account = a;
                 
@@ -205,10 +204,6 @@ public class StoreMgmtSys extends JFrame {
     private void btn_store_exportproduct_clicked(ActionEvent event) { set_page("EXPORT"); }
     private void btn_store_vendormgmt_clicked(ActionEvent event) { set_page("VENDOR"); }
     private void btn_store_shiftmgmt_clicked(ActionEvent event) { set_page("SHIFT"); }
-    
-    public static void main(String[] args) {
-        java.awt.EventQueue.invokeLater(() -> new StoreMgmtSys().setVisible(true));
-    }
     
     // <editor-fold defaultstate="collapsed" desc="UI component initialization">  
     private void init_components() {
@@ -387,41 +382,42 @@ public class StoreMgmtSys extends JFrame {
         
         // Page initialization
         
-        pn_overview = new StorePages.Overview(() -> pn_overview_btn_selling_clicked());
+        pn_overview = new StorePages.Overview(this.data);
         pn_store_content.add(pn_overview, "OVERVIEW");
         pn_overview.set_date(date_format.format(current_date));
+        pn_overview.set_callback(() -> pn_overview_btn_selling_clicked());
         
-        pn_sellingmgmt = new StorePages.SellingMgmt();
+        pn_sellingmgmt = new StorePages.SellingMgmt(this.data);
         pn_store_content.add(pn_sellingmgmt, "SELLING");
         
-        pn_productmgmt = new StorePages.ProductMgmt();
+        pn_productmgmt = new StorePages.ProductMgmt(this.data);
         pn_store_content.add(pn_productmgmt, "PRODUCT");
         
-        pn_stockmgmt = new StorePages.StockMgmt();
+        pn_stockmgmt = new StorePages.StockMgmt(this.data);
         pn_store_content.add(pn_stockmgmt, "STOCK");
         
-        pn_importproduct = new StorePages.ImportProduct();
+        pn_importproduct = new StorePages.ImportProduct(this.data);
         pn_store_content.add(pn_importproduct, "IMPORT");
         
-        pn_exportproduct = new StorePages.ExportProduct();
+        pn_exportproduct = new StorePages.ExportProduct(this.data);
         pn_store_content.add(pn_exportproduct, "EXPORT");
         
-        pn_customermgmt = new StorePages.CustomerMgmt();
+        pn_customermgmt = new StorePages.CustomerMgmt(this.data);
         pn_store_content.add(pn_customermgmt, "CUSTOMER");
         
-        pn_vendormgmt = new StorePages.VendorMgmt();
+        pn_vendormgmt = new StorePages.VendorMgmt(this.data);
         pn_store_content.add(pn_vendormgmt, "VENDOR");
         
-        pn_statistics = new StorePages.Statistics();
+        pn_statistics = new StorePages.Statistics(this.data);
         pn_store_content.add(pn_statistics, "STATISTICS");
         
-        pn_employeemgmt = new StorePages.EmployeeMgmt();
+        pn_employeemgmt = new StorePages.EmployeeMgmt(this.data);
         pn_store_content.add(pn_employeemgmt, "EMPLOYEE");
         
-        pn_shiftmgmt = new StorePages.CurrentShiftMgmt();
+        pn_shiftmgmt = new StorePages.CurrentShiftMgmt(this.data);
         pn_store_content.add(pn_shiftmgmt, "SHIFT");
         
-        pn_settings = new StorePages.Settings();
+        pn_settings = new StorePages.Settings(this.data);
         pn_store_content.add(pn_settings, "SETTINGS");
         
         // Navigation buttons layout setup
