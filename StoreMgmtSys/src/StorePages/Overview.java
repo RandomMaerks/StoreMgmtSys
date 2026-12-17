@@ -2,7 +2,7 @@ package StorePages;
 
 import StoreMgmtSys.Data;
 import ThemedContainer.CardPanel;
-import ThemedContainer.MatteBorderPanel;
+import ThemedContainer.ColoredButton;
 import ThemedContainer.Theme;
 
 import java.awt.Color;
@@ -37,15 +37,15 @@ public class Overview extends JPanel {
         lb_date = new JLabel();
         lb_date.setForeground(Theme.CLR_SUBTITLE);
         
-        btn_selling = new JButton("Mở màn hình bán hàng");
+        btn_selling = new ColoredButton("Mở màn hình bán hàng");
         btn_selling.setBackground(Theme.CLR_PRIMARY);
         btn_selling.setForeground(Color.WHITE);
         
-        pn_profit_current = new CardPanel(Color.WHITE, Theme.CLR_PRIMARY, "Doanh thu hôm nay", "0đ");
-        pn_profit_total = new CardPanel(Color.WHITE, Theme.CLR_PRIMARY, "Lợi nhuận gộp", "0đ");
-        pn_invoice_total = new CardPanel(Color.WHITE, Theme.CLR_PRIMARY, "Số hoá đơn", "0");
-        pn_prod_runninglow = new CardPanel(Color.WHITE, Color.ORANGE, "Sắp hết / hết hàng", "0");
-        pn_prod_nearexpiry = new CardPanel(Color.WHITE, Color.ORANGE, "Sắp hết hạn / hết hạn", "0");
+        pn_profit_current = new CardPanel(Color.WHITE, Theme.POSITIVE, "Doanh thu hôm nay", "0đ");
+        pn_profit_total = new CardPanel(Color.WHITE, Theme.POSITIVE, "Lợi nhuận gộp", "0đ");
+        pn_invoice_total = new CardPanel(Color.WHITE, Theme.POSITIVE, "Số hoá đơn", "0");
+        pn_prod_runninglow = new CardPanel(Color.WHITE, Theme.NEUTRAL, "Sắp hết / hết hàng", "0");
+        pn_prod_nearexpiry = new CardPanel(Color.WHITE, Theme.NEUTRAL, "Sắp hết hạn / hết hạn", "0");
 
         pn_statistics = new JPanel();
 

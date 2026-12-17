@@ -4,14 +4,7 @@ import ThemedContainer.Theme;
 import Accounts.Account;
 import ThemedContainer.NavigationButton;
 
-import java.awt.CardLayout;
-import java.awt.Color;
-import java.awt.GradientPaint;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
-import java.awt.RenderingHints;
+import java.awt.*;
 import java.awt.event.*;
 import java.text.SimpleDateFormat;
 

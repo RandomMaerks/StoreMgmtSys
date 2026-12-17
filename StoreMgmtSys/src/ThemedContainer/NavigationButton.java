@@ -8,7 +8,7 @@ import javax.swing.JButton;
 import javax.swing.SwingConstants;
 
 public class NavigationButton extends JButton {
-    private Color clr = new Color(35, 160, 93);
+    private Color clr = Theme.CLR_PRIMARY.brighter();
     public boolean is_activated = false;
     
     public NavigationButton() {

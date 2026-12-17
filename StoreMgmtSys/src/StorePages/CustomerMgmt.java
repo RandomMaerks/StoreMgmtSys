@@ -408,11 +408,11 @@ public class CustomerMgmt extends JPanel {
         btn_partcust_close = new ColoredButton("Đóng", Theme.CLR_PRIMARY, Color.WHITE);
         btn_partcust_close.addActionListener(this::btn_partcust_close_clicked);
         
-        pn_partcust_rank = new CardPanel(Color.WHITE, Theme.CLR_PRIMARY, "Hạng", "Thành viên");
-        pn_partcust_invoices = new CardPanel(Color.WHITE, Theme.CLR_PRIMARY, "Số đơn", "0");
-        pn_partcust_spending = new CardPanel(Color.WHITE, Theme.CLR_PRIMARY, "Tổng chi tiêu", "0đ");
-        pn_partcust_points = new CardPanel(Color.WHITE, Theme.CLR_PRIMARY, "Điểm", "0");
-        pn_partcust_debt = new CardPanel(Color.WHITE, Theme.CLR_PRIMARY, "Công nợ", "0đ");
+        pn_partcust_rank = new CardPanel(Color.WHITE, Theme.POSITIVE, "Hạng", "Thành viên");
+        pn_partcust_invoices = new CardPanel(Color.WHITE, Theme.POSITIVE, "Số đơn", "0");
+        pn_partcust_spending = new CardPanel(Color.WHITE, Theme.POSITIVE, "Tổng chi tiêu", "0đ");
+        pn_partcust_points = new CardPanel(Color.WHITE, Theme.POSITIVE, "Điểm", "0");
+        pn_partcust_debt = new CardPanel(Color.WHITE, Theme.NEGATIVE, "Công nợ", "0đ");
         
         pn_partcust_statistics = new JPanel();
         
