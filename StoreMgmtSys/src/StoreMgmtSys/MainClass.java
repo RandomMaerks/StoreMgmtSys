@@ -44,7 +44,7 @@ public class MainClass {
         d.product_list.add(new Product("0012", "260300012", "Bánh quy bơ Cosy 360g", 52000, 38000, 4, "Đang bán"));
         d.product_list.add(new Product("0013", "260300013", "Kẹo Alpenliebe 120g", 23000, 16000, 20, "Đang bán"));
         d.product_list.add(new Product("0014", "260300014", "Snack Oishi tôm cay 40g", 7000, 4500, 85, "Đang bán"));
-        d.product_list.add(new Product("0015", "260300015", "Socola KitKat 4 thanh", 29000, 21000, 0, "Đang bán"));
+        d.product_list.add(new Product("0015", "260300015", "Socola KitKat 4 thanh", 29000, 21000, 40, "Đang bán"));
         d.product_list.add(new Product("0016", "260300016", "Coca-Cola lon 330ml", 10000, 7500, 120, "Đang bán"));
         d.product_list.add(new Product("0017", "260300017", "Pepsi chai 1.5L", 21000, 15500, 3, "Đang bán"));
         d.product_list.add(new Product("0018", "260300018", "Nước suối Aquafina 500ml", 6000, 3800, 160, "Đang bán"));
