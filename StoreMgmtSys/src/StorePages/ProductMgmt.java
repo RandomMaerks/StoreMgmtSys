@@ -1,5 +1,6 @@
 package StorePages;
 
+import Addon.ReadOnlyTableModel;
 import Addon.TableUtils;
 import Entities.Product;
 import StoreMgmtSys.Data;
@@ -95,16 +96,14 @@ public class ProductMgmt extends JPanel {
         this.tf_prod_status.setEditable(checked);
     }
     
-    private Product get_selected_product() {
-        String id = this.tf_prod_id.getText();
-        String name = this.tf_prod_name.getText();        
-        String barcode = this.tf_prod_barcode.getText();
-        int selling_price = Integer.valueOf(this.tf_prod_selling_price.getText());
-        int purchase_price = Integer.valueOf(this.tf_prod_purchase_price.getText());
-        int quantity = Integer.valueOf(this.tf_prod_quantity.getText());
-        String status = this.tf_prod_status.getText();
-
-        return new Product(id, barcode, name, selling_price, purchase_price, quantity, status);
+    private void set_selected_product_data(Product p) {
+        p.set_id(this.tf_prod_id.getText());
+        p.set_name(this.tf_prod_name.getText());        
+        p.set_barcode(this.tf_prod_barcode.getText());
+        p.set_selling_price(Integer.valueOf(this.tf_prod_selling_price.getText()));
+        p.set_purchase_price(Integer.valueOf(this.tf_prod_purchase_price.getText()));
+        p.set_quantity(Integer.valueOf(this.tf_prod_quantity.getText()));
+        p.set_status(this.tf_prod_status.getText());
     }
     
     private void btn_edit_clicked(ActionEvent event) {
@@ -112,9 +111,8 @@ public class ProductMgmt extends JPanel {
     }
     
     private void btn_save_clicked(ActionEvent event) {
-        Product new_product = get_selected_product();
-
-        data.product_list.set(selected_row, new_product);
+        Product p = data.product_list.get(selected_row);
+        set_selected_product_data(p);
         
         view_selected_row_data();
         view_table();
@@ -154,8 +152,7 @@ public class ProductMgmt extends JPanel {
     }
     
     private void btn_delete_clicked(ActionEvent event) {
-        Product target_product = get_selected_product();
-        String tprod_name = target_product.get_name();
+        String tprod_name = this.tf_prod_name.getText();
         
         int option = JOptionPane.showConfirmDialog(
             this,
@@ -219,7 +216,7 @@ public class ProductMgmt extends JPanel {
         btn_delete.addActionListener(this::btn_delete_clicked);
         
         tb_products = new JTable(
-            new DefaultTableModel(
+            new ReadOnlyTableModel(
                 new String[] {
                     "STT",
                     "Mã SP",

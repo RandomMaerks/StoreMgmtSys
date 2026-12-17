@@ -63,7 +63,7 @@ public class Customer {
         try { 
             this.birthday = date_format.parse(birthday);
         } catch (ParseException e) {
-            System.getLogger(Customer.class.getName()).log(System.Logger.Level.ERROR, (String) null, e);
+            this.birthday = null;
         }
     }
     public void set_debt(int debt) { this.debt = debt; }

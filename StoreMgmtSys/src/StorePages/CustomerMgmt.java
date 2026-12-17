@@ -2,6 +2,7 @@ package StorePages;
 
 import Accounts.Customer;
 import Addon.MultiLineTableCellRenderer;
+import Addon.ReadOnlyTableModel;
 import Addon.TableUtils;
 import Entities.Invoice;
 import StoreMgmtSys.Data;
@@ -61,7 +62,7 @@ public class CustomerMgmt extends JPanel {
                 c.get_invoice_count(),
                 Theme.parse_currency(c.get_total_spending()),
                 c.get_points(),
-                c.get_debt()
+                Theme.parse_currency(c.get_debt())
             });
         }
         TableUtils.adjust_table_height(tb_customers);
@@ -89,13 +90,11 @@ public class CustomerMgmt extends JPanel {
         this.tf_cust_birthday.setEditable(checked);
     }
     
-    private Customer get_selected_customer() {
-        String name = this.tf_cust_name.getText();
-        String phone = this.tf_cust_phone.getText();
-        String address = this.tf_cust_address.getText();
-        String birthday = this.tf_cust_birthday.getText();
-
-        return new Customer(name, phone, address, birthday);
+    private void set_selected_customer_data(Customer c) {
+        c.set_name(this.tf_cust_name.getText());
+        c.set_phone(this.tf_cust_phone.getText());
+        c.set_address(this.tf_cust_address.getText());
+        c.set_birthday(this.tf_cust_birthday.getText());
     }
     
     private void tb_customers_mouse_clicked(MouseEvent event) {
@@ -127,9 +126,8 @@ public class CustomerMgmt extends JPanel {
     }
     
     private void btn_save_clicked(ActionEvent event) {
-        Customer new_customer = get_selected_customer();
-
-        data.customer_list.set(selected_row, new_customer);
+        Customer c = data.customer_list.get(selected_row);
+        set_selected_customer_data(c);
         
         view_selected_row_data();
         view_table();
@@ -142,8 +140,7 @@ public class CustomerMgmt extends JPanel {
     }
     
     private void btn_delete_clicked(ActionEvent event) {
-        Customer target_customer = get_selected_customer();
-        String tcust_name = target_customer.get_name();
+        String tcust_name = this.tf_cust_name.getText();
         
         int option = JOptionPane.showConfirmDialog(
             this,
@@ -249,7 +246,7 @@ public class CustomerMgmt extends JPanel {
         btn_delete.addActionListener(this::btn_delete_clicked);
         
         tb_customers = new JTable(
-            new DefaultTableModel(
+            new ReadOnlyTableModel(
                 new String[] {
                     "STT",
                     "Họ tên",
@@ -284,6 +281,12 @@ public class CustomerMgmt extends JPanel {
             Theme.BOTTOM_PADDING,
             Theme.RIGHT_PADDING
         );
+        
+        DefaultTableColumnModel tbcm_customer = (DefaultTableColumnModel) tb_customers.getColumnModel();
+        tbcm_customer.getColumn(0).setPreferredWidth(5);
+        tbcm_customer.getColumn(1).setPreferredWidth(150);
+        tbcm_customer.getColumn(4).setPreferredWidth(5);
+        tbcm_customer.getColumn(6).setPreferredWidth(5);
         
         sp_table_customers = new JScrollPane();
         sp_table_customers.setViewportView(tb_customers);
@@ -416,7 +419,7 @@ public class CustomerMgmt extends JPanel {
         lb_partcust_invoices = new JLabel("Đơn hàng gần đây");
         
         tb_partcust_invoices = new JTable(
-            new DefaultTableModel(
+            new ReadOnlyTableModel(
                 new String[] {
                     "Hoá đơn",
                     "Thời gian",
@@ -439,6 +442,7 @@ public class CustomerMgmt extends JPanel {
         );
         
         DefaultTableColumnModel tbcm_partcust = (DefaultTableColumnModel) tb_partcust_invoices.getColumnModel();
+        tbcm_partcust.getColumn(0).setPreferredWidth(5);
         tbcm_partcust.getColumn(2).setPreferredWidth(200);
         
         sp_table_partcust_invoices = new JScrollPane();
@@ -503,7 +507,7 @@ public class CustomerMgmt extends JPanel {
             )
             .addGap(10, 10, 10)
             .addComponent(pn_partcust_statistics)
-            .addGap(10, 10, 10)
+            .addGap(30, 30, 30)
             .addComponent(lb_partcust_invoices)
             .addComponent(sp_table_partcust_invoices)
         );
