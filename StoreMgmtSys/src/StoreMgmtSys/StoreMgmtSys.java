@@ -1,64 +1,23 @@
 package StoreMgmtSys;
 
+import ThemedContainer.Theme;
 import Accounts.Account;
+import ThemedContainer.NavigationButton;
 
 import java.awt.CardLayout;
 import java.awt.Color;
-import java.awt.Font;
 import java.awt.GradientPaint;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
-import java.awt.Insets;
 import java.awt.RenderingHints;
 import java.awt.event.*;
 import java.text.SimpleDateFormat;
 
-import java.util.ArrayList;
 import java.util.Date;
-import java.util.List;
 
 import javax.swing.*;
-
-class NavigationButton extends JButton {
-    private Color clr = new Color(35, 160, 93);
-    public boolean is_activated = false;
-    
-    public NavigationButton() {
-        super();
-    }
-    
-    public NavigationButton(String text) {
-        super("🟩   " + text);
-        
-        setBackground(clr);
-        setForeground(Color.WHITE);
-        setHorizontalAlignment(SwingConstants.LEFT);
-        setBorderPainted(false);
-        setFocusPainted(false);
-        setMargin(new Insets(3, 0, 3, 0));
-        setOpaque(false);
-        
-        addMouseListener(new MouseAdapter() {
-            @Override
-            public void mouseEntered(MouseEvent event) {
-                setOpaque(true);
-            }
-            @Override
-            public void mouseExited(MouseEvent event) {
-                if (!is_activated) setOpaque(false);
-            }
-        });
-    }
-    
-    public void set_activated(boolean checked) {
-        this.is_activated = checked;
-        setOpaque(checked);
-        revalidate();
-        repaint();
-    }
-}
 
 public class StoreMgmtSys extends JFrame {
     protected Data data = null;
@@ -85,7 +44,7 @@ public class StoreMgmtSys extends JFrame {
         
         for (Account a : data.account_list) {
             if (a.is_correct_credentials(username, password)) {
-                current_account = a;
+                this.current_account = a;
                 
                 lb_login_warning.setVisible(false);
                 
@@ -214,12 +173,6 @@ public class StoreMgmtSys extends JFrame {
         setMinimumSize(new java.awt.Dimension(700, 600));
         setSize(new java.awt.Dimension(1280, 720));
         
-        Color clr_primary = new Color(20, 98, 57);
-        Color clr_secondary = new Color(131, 153, 58);
-        
-        Font fnt_title = new Font("Segoe UI", Font.BOLD, 24);
-        Font fnt_subtitle = new Font("Segoe UI", Font.BOLD, 16);
-        
         /* LOGIN PAGE */
         
         // Object initialization
@@ -231,8 +184,8 @@ public class StoreMgmtSys extends JFrame {
                 Graphics2D g2d = (Graphics2D) g;
                 g2d.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
                 int w = getWidth(), h = getHeight();
-                Color color1 = clr_primary;
-                Color color2 = clr_secondary;
+                Color color1 = Theme.CLR_PRIMARY;
+                Color color2 = Theme.CLR_SECONDARY;
                 GradientPaint gp = new GradientPaint(0, 0, color1, w, h, color2);
                 g2d.setPaint(gp);
                 g2d.fillRect(0, 0, w, h);
@@ -245,7 +198,7 @@ public class StoreMgmtSys extends JFrame {
         pn_login_form.setMaximumSize(new java.awt.Dimension(400, 200));
         
         lb_login_title = new JLabel("Quản lý cửa hàng tạp hoá");
-        lb_login_title.setFont(fnt_title);
+        lb_login_title.setFont(Theme.FNT_TITLE);
         
         lb_login_subtitle = new JLabel("Đăng nhập để bán hàng và quản lý kho");
         
@@ -260,7 +213,7 @@ public class StoreMgmtSys extends JFrame {
         lb_login_warning.setVisible(false);
         
         btn_login = new JButton("Đăng nhập");
-        btn_login.setBackground(clr_primary);
+        btn_login.setBackground(Theme.CLR_PRIMARY);
         btn_login.setForeground(Color.WHITE);
         btn_login.addActionListener(this::btn_login_clicked);
         
@@ -316,8 +269,8 @@ public class StoreMgmtSys extends JFrame {
                 Graphics2D g2d = (Graphics2D) g;
                 g2d.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
                 int w = getWidth(), h = getHeight();
-                Color color1 = clr_primary;
-                Color color2 = clr_secondary;
+                Color color1 = Theme.CLR_PRIMARY;
+                Color color2 = Theme.CLR_SECONDARY;
                 GradientPaint gp = new GradientPaint(0, 0, color1, 0, h, color2);
                 g2d.setPaint(gp);
                 g2d.fillRect(0, 0, w, h);
@@ -330,7 +283,7 @@ public class StoreMgmtSys extends JFrame {
         pn_store_content = new JPanel(new CardLayout());
         
         lb_store_title = new JLabel("Tạp hoá");
-        lb_store_title.setFont(fnt_title);
+        lb_store_title.setFont(Theme.FNT_TITLE);
         lb_store_title.setForeground(Color.WHITE);
         
         btn_store_overview = new NavigationButton("Tổng quan");
@@ -370,7 +323,7 @@ public class StoreMgmtSys extends JFrame {
         btn_store_settings.addActionListener(this::btn_store_settings_clicked);    
         
         lb_store_accname = new JLabel("account_name");
-        lb_store_accname.setFont(fnt_subtitle);
+        lb_store_accname.setFont(Theme.FNT_SUBTITLE);
         lb_store_accname.setForeground(Color.WHITE);
         
         lb_store_accrole = new JLabel("account_role");

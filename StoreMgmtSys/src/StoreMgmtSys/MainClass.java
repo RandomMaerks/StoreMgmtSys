@@ -126,7 +126,7 @@ public class MainClass {
             ))
         ));
         d.invoice_list.add(new Invoice(
-            d.customer_list.get(3), d.employee_list.get(1), "09:16:23 16/12/2026", "Thành công",
+            d.customer_list.get(3), d.employee_list.get(1), "08:45:01 16/12/2026", "Thành công",
             new ArrayList<>(Arrays.asList(
                 new Line(Product.get_product("0001"), 1),
                 new Line(Product.get_product("0032"), 1),

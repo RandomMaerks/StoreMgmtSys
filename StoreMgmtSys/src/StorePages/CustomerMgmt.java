@@ -1,16 +1,20 @@
 package StorePages;
 
 import Accounts.Customer;
+import Addon.MultiLineTableCellRenderer;
+import Addon.TableUtils;
+import Entities.Invoice;
 import StoreMgmtSys.Data;
+import ThemedContainer.CardPanel;
+import ThemedContainer.ColoredButton;
+import ThemedContainer.Theme;
 
+import java.awt.CardLayout;
 import java.awt.Color;
-import java.awt.Font;
 import java.awt.event.*;
 
-import java.util.ArrayList;
-
 import javax.swing.*;
-import javax.swing.table.DefaultTableModel;
+import javax.swing.table.*;
 
 public class CustomerMgmt extends JPanel {
     protected Data data = null;
@@ -55,11 +59,12 @@ public class CustomerMgmt extends JPanel {
                 c.get_phone(),
                 c.get_rank(),
                 c.get_invoice_count(),
-                String.format("%,d VND", c.get_total_spending()).replace(",", "."),
+                Theme.parse_currency(c.get_total_spending()),
                 c.get_points(),
-                c.get_debts()
+                c.get_debt()
             });
         }
+        TableUtils.adjust_table_height(tb_customers);
         try {
             tb_customers.setRowSelectionInterval(selected_row, selected_row);
         } catch (IllegalArgumentException e) {
@@ -158,17 +163,46 @@ public class CustomerMgmt extends JPanel {
     }
     
     private void btn_history_clicked(ActionEvent event) {
+        Customer c;
         
+        try {
+            c = data.customer_list.get(selected_row);
+        } catch (IndexOutOfBoundsException e) {
+            return;
+        }
+        
+        lb_partcust_name.setText(c.get_name());
+        
+        pn_partcust_rank.set_data(c.get_rank());
+        pn_partcust_invoices.set_data("" + c.get_invoice_count());
+        pn_partcust_spending.set_data(Theme.parse_currency(c.get_total_spending()));
+        pn_partcust_points.set_data("" + c.get_points());
+        pn_partcust_debt.set_data(Theme.parse_currency(c.get_debt()));
+        
+        DefaultTableModel model = (DefaultTableModel) this.tb_partcust_invoices.getModel();
+        model.setNumRows(0);
+        int n = 1;
+        for (Invoice i : c.invoices) {
+            model.addRow(new Object[] {
+                n++,
+                i.get_date(),
+                i.get_product_list(),
+                Theme.parse_currency(i.get_total()),
+            });
+        }
+        TableUtils.adjust_table_height(tb_partcust_invoices);
+        
+        cl_main.show(this, "PARTCUST");
+    }
+    
+    private void btn_partcust_close_clicked(ActionEvent event) {
+        cl_main.show(this, "OVERVIEW");
     }
     
     // <editor-fold defaultstate="collapsed" desc="UI component initialization">  
     @SuppressWarnings("unchecked")
     private void init_components() {
-        Color clr_primary = new Color(20, 98, 57);
-        Color clr_secondary = new Color(131, 153, 58);
-        
-        Font fnt_title = new Font("Segoe UI", Font.BOLD, 24);
-        Font fnt_subtitle = new Font("Segoe UI", Font.BOLD, 16);
+        /* MAIN CUSTOMER OVERVIEW PAGE */
         
         // Object initialization    
         
@@ -176,7 +210,13 @@ public class CustomerMgmt extends JPanel {
         pn_search.setBackground(Color.LIGHT_GRAY);
         
         lb_title = new JLabel("Khách hàng & Tích điểm");
-        lb_title.setFont(fnt_title);
+        lb_title.setFont(Theme.FNT_TITLE);
+        
+        lb_description = new JLabel(
+            "1 điểm cho mỗi 10.000đ  —  " +
+            "Hạng: Bạc từ 500.000đ (giảm 1%), Vàng từ 2.000.000đ (giảm 3%), Kim cương từ 5.000.000đ (giảm 5%)"
+        );
+        lb_description.setForeground(Theme.CLR_SUBTITLE);
         
         lb_search = new JLabel("Tìm kiếm:");
         
@@ -208,22 +248,21 @@ public class CustomerMgmt extends JPanel {
         btn_delete = new JButton("Xoá");
         btn_delete.addActionListener(this::btn_delete_clicked);
         
-        tb_customers = new JTable();
-        tb_customers.setModel(new javax.swing.table.DefaultTableModel(
-            new Object[][] {
-                {null, null, null, null, null, null, null, null, null},
-            },
-            new String[] {
-                "STT",
-                "Họ tên",
-                "Điện thoại",
-                "Hạng",
-                "Số đơn",
-                "Tổng chi tiêu",
-                "Điểm",
-                "Công nợ"
-            }
-        ));
+        tb_customers = new JTable(
+            new DefaultTableModel(
+                new String[] {
+                    "STT",
+                    "Họ tên",
+                    "Điện thoại",
+                    "Hạng",
+                    "Số đơn",
+                    "Tổng chi tiêu",
+                    "Điểm",
+                    "Công nợ"
+                },
+                0
+            )
+        );
         tb_customers.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent event) {
@@ -236,7 +275,15 @@ public class CustomerMgmt extends JPanel {
                 tb_customers_key_released(event);
             }
         });
-        tb_customers.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_ALL_COLUMNS);
+        tb_customers.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_NEXT_COLUMN);
+        
+        TableUtils.set_cell_padding(
+            tb_customers,
+            Theme.TOP_PADDING,
+            Theme.LEFT_PADDING,
+            Theme.BOTTOM_PADDING,
+            Theme.RIGHT_PADDING
+        );
         
         sp_table_customers = new JScrollPane();
         sp_table_customers.setViewportView(tb_customers);
@@ -322,32 +369,163 @@ public class CustomerMgmt extends JPanel {
                 .addComponent(btn_delete)
             )
         );
+        
+        pn_overview = new JPanel();
                         
         // Main layout setup
         
-        GroupLayout gl_main = new GroupLayout(this);
-        setLayout(gl_main);
-        gl_main.setAutoCreateGaps(true);
-        gl_main.setAutoCreateContainerGaps(true);
+        GroupLayout gl_overview_main = new GroupLayout(pn_overview);
+        pn_overview.setLayout(gl_overview_main);
+        gl_overview_main.setAutoCreateGaps(true);
+        gl_overview_main.setAutoCreateContainerGaps(true);
         
-        gl_main.setHorizontalGroup(
-            gl_main.createParallelGroup(GroupLayout.Alignment.LEADING)
+        gl_overview_main.setHorizontalGroup(
+            gl_overview_main.createParallelGroup(GroupLayout.Alignment.LEADING)
             .addComponent(lb_title)
+            .addComponent(lb_description)
             .addComponent(pn_search)
             .addComponent(sp_table_customers)
         );
-        gl_main.setVerticalGroup(
-            gl_main.createSequentialGroup()
+        gl_overview_main.setVerticalGroup(
+            gl_overview_main.createSequentialGroup()
             .addComponent(lb_title)
+            .addComponent(lb_description)
             .addComponent(pn_search)
             .addComponent(sp_table_customers)
         );
+        
+        
+        /* PARTICULAR CUSTOMER PAGE */
+        
+        // Object initialization
+        
+        lb_partcust_name = new JLabel();
+        lb_partcust_name.setFont(Theme.FNT_TITLE);
+        
+        btn_partcust_close = new ColoredButton("Đóng", Theme.CLR_PRIMARY, Color.WHITE);
+        btn_partcust_close.addActionListener(this::btn_partcust_close_clicked);
+        
+        pn_partcust_rank = new CardPanel(Color.WHITE, Theme.CLR_PRIMARY, "Hạng", "Thành viên");
+        pn_partcust_invoices = new CardPanel(Color.WHITE, Theme.CLR_PRIMARY, "Số đơn", "0");
+        pn_partcust_spending = new CardPanel(Color.WHITE, Theme.CLR_PRIMARY, "Tổng chi tiêu", "0đ");
+        pn_partcust_points = new CardPanel(Color.WHITE, Theme.CLR_PRIMARY, "Điểm", "0");
+        pn_partcust_debt = new CardPanel(Color.WHITE, Theme.CLR_PRIMARY, "Công nợ", "0đ");
+        
+        pn_partcust_statistics = new JPanel();
+        
+        lb_partcust_invoices = new JLabel("Đơn hàng gần đây");
+        
+        tb_partcust_invoices = new JTable(
+            new DefaultTableModel(
+                new String[] {
+                    "Hoá đơn",
+                    "Thời gian",
+                    "Sản phẩm",
+                    "Tổng",
+                    "Thanh toán"
+                },
+                0
+            )
+        );
+        tb_partcust_invoices.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_NEXT_COLUMN);
+        tb_partcust_invoices.getColumnModel().getColumn(2).setCellRenderer(new MultiLineTableCellRenderer());
+        
+        TableUtils.set_cell_padding(
+            tb_partcust_invoices,
+            Theme.TOP_PADDING,
+            Theme.LEFT_PADDING,
+            Theme.BOTTOM_PADDING,
+            Theme.RIGHT_PADDING
+        );
+        
+        DefaultTableColumnModel tbcm_partcust = (DefaultTableColumnModel) tb_partcust_invoices.getColumnModel();
+        tbcm_partcust.getColumn(2).setPreferredWidth(200);
+        
+        sp_table_partcust_invoices = new JScrollPane();
+        sp_table_partcust_invoices.setViewportView(tb_partcust_invoices);
+        
+        // Statistics layout setup
+        
+        GroupLayout gl_partcust_statistics = new GroupLayout(pn_partcust_statistics);
+        pn_partcust_statistics.setLayout(gl_partcust_statistics);
+        gl_partcust_statistics.setAutoCreateGaps(true);
+        
+        gl_partcust_statistics.setHorizontalGroup(
+            gl_partcust_statistics.createSequentialGroup()
+            .addGroup(gl_partcust_statistics.createParallelGroup()
+                .addComponent(pn_partcust_rank, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(pn_partcust_points, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            )
+            .addGroup(gl_partcust_statistics.createParallelGroup()
+                .addComponent(pn_partcust_invoices, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(pn_partcust_debt, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)            
+            )
+            .addComponent(pn_partcust_spending, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+        );
+        gl_partcust_statistics.setVerticalGroup(
+            gl_partcust_statistics.createSequentialGroup()
+            .addGroup(gl_partcust_statistics.createParallelGroup()
+                .addComponent(pn_partcust_rank)
+                .addComponent(pn_partcust_invoices)
+                .addComponent(pn_partcust_spending)
+            )
+            .addGroup(gl_partcust_statistics.createParallelGroup()
+                .addComponent(pn_partcust_points)
+                .addComponent(pn_partcust_debt)
+            )
+        );
+        
+        pn_partcust = new JPanel();
+        
+        // Main layout setup
+
+        GroupLayout gl_partcust_main = new GroupLayout(pn_partcust);
+        pn_partcust.setLayout(gl_partcust_main);
+        gl_partcust_main.setAutoCreateGaps(true);
+        gl_partcust_main.setAutoCreateContainerGaps(true);
+        
+        gl_partcust_main.setHorizontalGroup(
+            gl_partcust_main.createParallelGroup(GroupLayout.Alignment.LEADING)
+            .addGroup(gl_partcust_main.createSequentialGroup()
+                .addComponent(lb_partcust_name)
+                .addGap(0, Short.MAX_VALUE, Short.MAX_VALUE)
+                .addComponent(btn_partcust_close)
+            )
+            .addComponent(pn_partcust_statistics, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(lb_partcust_invoices)
+            .addComponent(sp_table_partcust_invoices)
+        );
+        gl_partcust_main.setVerticalGroup(
+            gl_partcust_main.createSequentialGroup()
+            .addGroup(gl_partcust_main.createParallelGroup(GroupLayout.Alignment.LEADING)
+                .addComponent(lb_partcust_name)
+                .addComponent(btn_partcust_close, 30, 30, 30)
+            )
+            .addGap(10, 10, 10)
+            .addComponent(pn_partcust_statistics)
+            .addGap(10, 10, 10)
+            .addComponent(lb_partcust_invoices)
+            .addComponent(sp_table_partcust_invoices)
+        );
+        
+        /* COMBINED PANELS */
+        
+        cl_main = new CardLayout();
+        
+        setLayout(cl_main);
+        add(pn_overview, "OVERVIEW");
+        add(pn_partcust, "PARTCUST");
+        
+        cl_main.show(this, "OVERVIEW");
     }
     // </editor-fold>
     
     // <editor-fold defaultstate="collapsed" desc="Variable declaration">
+    // Customer overview page
+    private JPanel pn_overview;
     private JPanel pn_search;
     private JLabel lb_title;
+    private JLabel lb_description;
     private JLabel lb_search;
     private JLabel lb_cust_name;
     private JLabel lb_cust_phone;
@@ -365,5 +543,22 @@ public class CustomerMgmt extends JPanel {
     private JButton btn_delete;    
     private JTable tb_customers;
     private JScrollPane sp_table_customers;
+    
+    // Particular customer page
+    private JPanel pn_partcust;
+    private JButton btn_partcust_close;
+    private JLabel lb_partcust_name;
+    private JPanel pn_partcust_statistics;
+    private CardPanel pn_partcust_rank;
+    private CardPanel pn_partcust_invoices;
+    private CardPanel pn_partcust_spending;
+    private CardPanel pn_partcust_points;
+    private CardPanel pn_partcust_debt;
+    private JLabel lb_partcust_invoices;
+    private JTable tb_partcust_invoices;
+    private JScrollPane sp_table_partcust_invoices;
+    
+    // Combined
+    private CardLayout cl_main;
     // </editor-fold>
 }

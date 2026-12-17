@@ -2,10 +2,11 @@ package Entities;
 
 import Accounts.Employee;
 import Accounts.Customer;
+import ThemedContainer.Theme;
 import java.text.ParseException;
-import java.util.ArrayList;
 import java.util.Date;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 
 /**
  *
@@ -67,6 +68,18 @@ public class Invoice {
     public Employee get_employee() { return employee; }
     public String get_date() { return date_format.format(date); }
     public String get_status() { return status; }
+    public String get_product_list() {
+        ArrayList<String> product_list = new ArrayList<>();
+        for (int i = 0; i < lines.size(); i++) {
+            Line l = lines.get(i);
+            String name = l.product.get_name();
+            String quantity = String.valueOf(l.quantity);
+            String price = Theme.parse_currency(l.product.get_purchase_price());
+            
+            product_list.add(name + " (" + quantity + " × " + price + ")");
+        }
+        return String.join("\n", product_list);
+    }
     
     // Setter methods
     public void set_customer(Customer customer) { this.customer = customer; }

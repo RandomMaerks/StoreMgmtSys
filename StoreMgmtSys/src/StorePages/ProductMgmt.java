@@ -1,15 +1,15 @@
 package StorePages;
 
+import Addon.TableUtils;
 import Entities.Product;
 import StoreMgmtSys.Data;
+import ThemedContainer.Theme;
 
 import java.awt.Color;
-import java.awt.Font;
 import java.awt.event.*;
 
-import java.util.ArrayList;
-
 import javax.swing.*;
+import javax.swing.table.DefaultTableColumnModel;
 import javax.swing.table.DefaultTableModel;
 
 public class ProductMgmt extends JPanel {
@@ -60,12 +60,13 @@ public class ProductMgmt extends JPanel {
                 p.get_id(),
                 p.get_barcode(),
                 p.get_name(),
-                String.format("%,d VND", p.get_selling_price()).replace(",", "."),
-                String.format("%,d VND", p.get_purchase_price()).replace(",", "."),
+                Theme.parse_currency(p.get_selling_price()),
+                Theme.parse_currency(p.get_purchase_price()),
                 p.get_quantity(),
                 p.get_status()
             });
         }
+        TableUtils.adjust_table_height(tb_products);
         
         try {
             tb_products.setRowSelectionInterval(selected_row, selected_row);
@@ -176,19 +177,13 @@ public class ProductMgmt extends JPanel {
     // <editor-fold defaultstate="collapsed" desc="UI component initialization">  
     @SuppressWarnings("unchecked")
     private void init_components() {
-        Color clr_primary = new Color(20, 98, 57);
-        Color clr_secondary = new Color(131, 153, 58);
-        
-        Font fnt_title = new Font("Segoe UI", Font.BOLD, 24);
-        Font fnt_subtitle = new Font("Segoe UI", Font.BOLD, 16);
-        
         // Object initialization    
         
         pn_search = new JPanel();
         pn_search.setBackground(Color.LIGHT_GRAY);
         
         lb_title = new JLabel("Hàng hoá & danh mục");
-        lb_title.setFont(fnt_title);
+        lb_title.setFont(Theme.FNT_TITLE);
         
         lb_search = new JLabel("Tìm kiếm:");
         
@@ -223,22 +218,21 @@ public class ProductMgmt extends JPanel {
         btn_delete = new JButton("Xoá");
         btn_delete.addActionListener(this::btn_delete_clicked);
         
-        tb_products = new JTable();
-        tb_products.setModel(new javax.swing.table.DefaultTableModel(
-            new Object[][] {
-                {null, null, null, null, null, null, null, null},
-            },
-            new String[] {
-                "STT",
-                "Mã sản phẩm",
-                "Mã vạch",
-                "Tên sản phẩm",
-                "Giá bán",
-                "Giá nhập",
-                "Tồn kho",
-                "Trạng thái"
-            }
-        ));
+        tb_products = new JTable(
+            new DefaultTableModel(
+                new String[] {
+                    "STT",
+                    "Mã SP",
+                    "Mã vạch",
+                    "Tên sản phẩm",
+                    "Giá bán",
+                    "Giá nhập",
+                    "Tồn",
+                    "Trạng thái"
+                },
+                0
+            )
+        );
         tb_products.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent event) {
@@ -251,7 +245,24 @@ public class ProductMgmt extends JPanel {
                 tb_products_key_released(event);
             }
         });
-        tb_products.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_ALL_COLUMNS);
+        tb_products.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_NEXT_COLUMN);
+        
+        DefaultTableColumnModel tbcm_products = (DefaultTableColumnModel) tb_products.getColumnModel();
+        tbcm_products.getColumn(0).setPreferredWidth(5);
+        tbcm_products.getColumn(1).setPreferredWidth(5);
+        tbcm_products.getColumn(2).setPreferredWidth(5);
+        tbcm_products.getColumn(3).setPreferredWidth(150);
+        tbcm_products.getColumn(4).setPreferredWidth(10);
+        tbcm_products.getColumn(5).setPreferredWidth(10);
+        tbcm_products.getColumn(6).setPreferredWidth(5);
+        
+        TableUtils.set_cell_padding(
+            tb_products,
+            Theme.TOP_PADDING,
+            Theme.LEFT_PADDING,
+            Theme.BOTTOM_PADDING,
+            Theme.RIGHT_PADDING
+        );
         
         sp_table_products = new JScrollPane();
         sp_table_products.setViewportView(tb_products);

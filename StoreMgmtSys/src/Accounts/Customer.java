@@ -18,7 +18,7 @@ public class Customer {
     private String name = "";
     private String phone = "";
     private String address = "";
-    private Date birthday = new Date(0);
+    private Date birthday = null;
     private int debt = 0;
     
     SimpleDateFormat date_format = new SimpleDateFormat("dd/MM/yyyy");
@@ -48,8 +48,11 @@ public class Customer {
     public String get_name() { return name; }
     public String get_phone() { return phone; }
     public String get_address() { return address; }
-    public String get_birthday() { return date_format.format(birthday); }
-    public int get_debts() { return debt; }
+    public String get_birthday() { 
+        if (birthday == null) return "";
+        return date_format.format(birthday); 
+    }
+    public int get_debt() { return debt; }
     
     // Setter methods
     public void set_name(String name) { this.name = name; }
@@ -63,7 +66,7 @@ public class Customer {
             System.getLogger(Customer.class.getName()).log(System.Logger.Level.ERROR, (String) null, e);
         }
     }
-    public void set_debts(int debt) { this.debt = debt; }
+    public void set_debt(int debt) { this.debt = debt; }
     
     // Rank
     public int get_points() {
