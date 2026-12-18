@@ -15,10 +15,13 @@ public class Employee {
     public ArrayList<Invoice> invoices = new ArrayList<>();
     
     // Constructors
-    public Employee() {}
+    public Employee() {
+        this.account = new Account(name, "12345678", 2);
+    }
     public Employee(String name, String phone) {
         this.name = name;
         this.phone = phone;
+        this.account = new Account(name, "12345678", 2);
     }
     public Employee(String name, String phone, Account account) {
         this.name = name;
@@ -32,7 +35,20 @@ public class Employee {
     public Account get_account() { return this.account; }
     
     // Setter methods
-    public void set_name(String name) { this.name = name; }
+    public void set_name(String name) {
+        this.name = name;
+        this.account.set_name(name);
+    }
     public void set_phone(String phone) { this.phone = phone; }
     public void set_account(Account account) { this.account = account; }
+    
+    // Invoices
+    public int get_invoice_count() { return invoices.size(); }
+    public int get_total_profit() {
+        int total = 0;
+        for (Invoice i : invoices) {
+            total += i.get_total();
+        }
+        return total;
+    }
 }

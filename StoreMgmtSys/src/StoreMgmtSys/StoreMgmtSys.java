@@ -52,6 +52,8 @@ public class StoreMgmtSys extends JFrame {
                 lb_store_accname.setText(a.get_name());
                 lb_store_accrole.setText(a.get_role());
                 
+                lb_store_title.setText(data.store_name);
+                
                 setSize(new java.awt.Dimension(1280, 720));
                 
                 return;
@@ -199,7 +201,7 @@ public class StoreMgmtSys extends JFrame {
         lb_login_password = new JLabel("Mật khẩu");
         
         tf_login_username = new JTextField();
-        tf_login_password = new JTextField();
+        tf_login_password = new JPasswordField();
         
         lb_login_warning = new JLabel();
         lb_login_warning.setForeground(Color.RED);
@@ -275,7 +277,7 @@ public class StoreMgmtSys extends JFrame {
         
         pn_store_content = new JPanel(new CardLayout());
         
-        lb_store_title = new JLabel("Tạp hoá");
+        lb_store_title = new JLabel();
         lb_store_title.setFont(Theme.FNT_TITLE);
         lb_store_title.setForeground(Color.WHITE);
         

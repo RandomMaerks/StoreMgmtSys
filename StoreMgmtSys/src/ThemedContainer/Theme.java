@@ -20,10 +20,10 @@ public abstract class Theme {
     public static Font FNT_BOLD = new Font("Segoe UI", Font.BOLD, 12);
     public static Font FNT_REGULAR = new Font("Segoe UI", Font.PLAIN, 12);
     
-    public static int TOP_PADDING = 3;
-    public static int LEFT_PADDING = 3;
-    public static int BOTTOM_PADDING = 3;
-    public static int RIGHT_PADDING = 3;
+    public static int TOP = 3;
+    public static int LEFT = 3;
+    public static int BOTTOM = 3;
+    public static int RIGHT = 3;
     
     public static String parse_currency(int amount) {
         return String.format("%,dđ", amount).replace(",", ".");

@@ -19,7 +19,7 @@ import javax.swing.table.*;
 
 public class CustomerMgmt extends JPanel {
     protected Data data = null;
-    private static int selected_row = 0;
+    private static int tb_cust_selected_row = 0;
     
     public CustomerMgmt(Data data) {
         this.data = data;
@@ -31,9 +31,9 @@ public class CustomerMgmt extends JPanel {
         view_table();
     }
     
-    public void view_selected_row_data() {
+    private void view_selected_row_data() {
         try {
-            Customer c = data.customer_list.get(selected_row);
+            Customer c = data.customer_list.get(tb_cust_selected_row);
 
             this.tf_cust_name.setText(c.get_name());
             this.tf_cust_phone.setText(c.get_phone());
@@ -67,7 +67,7 @@ public class CustomerMgmt extends JPanel {
         }
         TableUtils.adjust_table_height(tb_customers);
         try {
-            tb_customers.setRowSelectionInterval(selected_row, selected_row);
+            tb_customers.setRowSelectionInterval(tb_cust_selected_row, tb_cust_selected_row);
         } catch (IllegalArgumentException e) {
             e.printStackTrace();
         }
@@ -98,19 +98,19 @@ public class CustomerMgmt extends JPanel {
     }
     
     private void tb_customers_mouse_clicked(MouseEvent event) {
-        selected_row = this.tb_customers.getSelectedRow();
+        tb_cust_selected_row = this.tb_customers.getSelectedRow();
         view_selected_row_data();
     }
     
     private void tb_customers_key_released(KeyEvent event) {
-        selected_row = this.tb_customers.getSelectedRow();
+        tb_cust_selected_row = this.tb_customers.getSelectedRow();
         view_selected_row_data();
     }
    
     private void btn_add_clicked(ActionEvent event) {
         Customer new_customer = new Customer();
         data.customer_list.add(new_customer);
-        selected_row = data.customer_list.size() - 1;
+        tb_cust_selected_row = data.customer_list.size() - 1;
         view_table();
         
         this.tf_cust_name.setText("");
@@ -126,7 +126,7 @@ public class CustomerMgmt extends JPanel {
     }
     
     private void btn_save_clicked(ActionEvent event) {
-        Customer c = data.customer_list.get(selected_row);
+        Customer c = data.customer_list.get(tb_cust_selected_row);
         set_selected_customer_data(c);
         
         view_selected_row_data();
@@ -150,9 +150,9 @@ public class CustomerMgmt extends JPanel {
         );
         
         if (option == JOptionPane.YES_NO_OPTION) {
-            data.customer_list.remove(selected_row);
-            if (selected_row > data.customer_list.size() - 1) selected_row--;
-            if (selected_row < 0) selected_row = 0;
+            data.customer_list.remove(tb_cust_selected_row);
+            if (tb_cust_selected_row > data.customer_list.size() - 1) tb_cust_selected_row--;
+            if (tb_cust_selected_row < 0) tb_cust_selected_row = 0;
             
             view_selected_row_data();
             view_table();
@@ -163,7 +163,7 @@ public class CustomerMgmt extends JPanel {
         Customer c;
         
         try {
-            c = data.customer_list.get(selected_row);
+            c = data.customer_list.get(tb_cust_selected_row);
         } catch (IndexOutOfBoundsException e) {
             return;
         }
@@ -274,13 +274,7 @@ public class CustomerMgmt extends JPanel {
         });
         tb_customers.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_NEXT_COLUMN);
         
-        TableUtils.set_cell_padding(
-            tb_customers,
-            Theme.TOP_PADDING,
-            Theme.LEFT_PADDING,
-            Theme.BOTTOM_PADDING,
-            Theme.RIGHT_PADDING
-        );
+        TableUtils.set_cell_padding(tb_customers, Theme.TOP, Theme.LEFT, Theme.BOTTOM, Theme.RIGHT);
         
         DefaultTableColumnModel tbcm_customer = (DefaultTableColumnModel) tb_customers.getColumnModel();
         tbcm_customer.getColumn(0).setPreferredWidth(5);
@@ -433,13 +427,7 @@ public class CustomerMgmt extends JPanel {
         tb_partcust_invoices.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_NEXT_COLUMN);
         tb_partcust_invoices.getColumnModel().getColumn(2).setCellRenderer(new MultiLineTableCellRenderer());
         
-        TableUtils.set_cell_padding(
-            tb_partcust_invoices,
-            Theme.TOP_PADDING,
-            Theme.LEFT_PADDING,
-            Theme.BOTTOM_PADDING,
-            Theme.RIGHT_PADDING
-        );
+        TableUtils.set_cell_padding(tb_partcust_invoices, Theme.TOP, Theme.LEFT, Theme.BOTTOM, Theme.RIGHT);
         
         DefaultTableColumnModel tbcm_partcust = (DefaultTableColumnModel) tb_partcust_invoices.getColumnModel();
         tbcm_partcust.getColumn(0).setPreferredWidth(5);

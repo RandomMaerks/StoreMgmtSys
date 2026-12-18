@@ -20,8 +20,11 @@ public class MainClass {
     }
     
     private static void setup_data() {
+        d.store_name = "Tạp hoá";
+        
         d.account_list.add(new Account("admin", "admin123", "Chủ tiệm", 3));
         d.account_list.add(new Account("thungan", "12345678", "Nguyễn Thu Ngân", 2));
+        d.account_list.add(new Account("minhlan", "12345678", "Trần Minh Lan", 2));
         
         d.customer_list.add(new Customer("Trần Văn Thọ", "0917552949"));
         d.customer_list.add(new Customer("Nguyễn Thọ Anh Đức", "0392574023"));
@@ -69,7 +72,7 @@ public class MainClass {
         
         d.employee_list.add(new Employee("Chủ tiệm", "0912345678", d.account_list.get(0)));
         d.employee_list.add(new Employee("Nguyễn Thu Ngân", "0987654321", d.account_list.get(1)));
-        d.employee_list.add(new Employee("Trần Minh Lan", "0918273645"));
+        d.employee_list.add(new Employee("Trần Minh Lan", "0918273645", d.account_list.get(2)));
         
         d.invoice_list.add(new Invoice(
             d.customer_list.get(0), d.employee_list.get(1), "19:02:10 17/12/2026", "Thành công",

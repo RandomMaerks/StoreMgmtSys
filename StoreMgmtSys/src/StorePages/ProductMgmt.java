@@ -15,7 +15,7 @@ import javax.swing.table.DefaultTableModel;
 
 public class ProductMgmt extends JPanel {
     protected Data data = null;
-    private static int selected_row = 0;
+    private static int tb_prod_selected_row = 0;
     
     public ProductMgmt(Data data) {
         this.data = data;
@@ -27,9 +27,9 @@ public class ProductMgmt extends JPanel {
         view_table();
     }
     
-    public void view_selected_row_data() {
+    private void view_selected_row_data() {
         try {
-            Product p = data.product_list.get(selected_row);
+            Product p = data.product_list.get(tb_prod_selected_row);
 
             this.tf_prod_name.setText(p.get_name());
             this.tf_prod_id.setText(p.get_id());
@@ -70,7 +70,7 @@ public class ProductMgmt extends JPanel {
         TableUtils.adjust_table_height(tb_products);
         
         try {
-            tb_products.setRowSelectionInterval(selected_row, selected_row);
+            tb_products.setRowSelectionInterval(tb_prod_selected_row, tb_prod_selected_row);
         } catch (IllegalArgumentException e) {
             e.printStackTrace();
         }
@@ -111,7 +111,7 @@ public class ProductMgmt extends JPanel {
     }
     
     private void btn_save_clicked(ActionEvent event) {
-        Product p = data.product_list.get(selected_row);
+        Product p = data.product_list.get(tb_prod_selected_row);
         set_selected_product_data(p);
         
         view_selected_row_data();
@@ -121,19 +121,19 @@ public class ProductMgmt extends JPanel {
     }
     
     private void tb_products_mouse_clicked(MouseEvent event) {
-        selected_row = this.tb_products.getSelectedRow();
+        tb_prod_selected_row = this.tb_products.getSelectedRow();
         view_selected_row_data();
     }
     
     private void tb_products_key_released(KeyEvent event) {
-        selected_row = this.tb_products.getSelectedRow();
+        tb_prod_selected_row = this.tb_products.getSelectedRow();
         view_selected_row_data();
     }
     
     private void btn_add_clicked(ActionEvent event) {
         Product new_product = new Product();
         data.product_list.add(new_product);
-        selected_row = data.product_list.size() - 1;
+        tb_prod_selected_row = data.product_list.size() - 1;
         view_table();
         
         this.tf_prod_name.setText("");
@@ -162,9 +162,9 @@ public class ProductMgmt extends JPanel {
         );
         
         if (option == JOptionPane.YES_NO_OPTION) {
-            data.product_list.remove(selected_row);
-            if (selected_row > data.product_list.size() - 1) selected_row--;
-            if (selected_row < 0) selected_row = 0;
+            data.product_list.remove(tb_prod_selected_row);
+            if (tb_prod_selected_row > data.product_list.size() - 1) tb_prod_selected_row--;
+            if (tb_prod_selected_row < 0) tb_prod_selected_row = 0;
             
             view_selected_row_data();
             view_table();
@@ -253,13 +253,7 @@ public class ProductMgmt extends JPanel {
         tbcm_products.getColumn(5).setPreferredWidth(10);
         tbcm_products.getColumn(6).setPreferredWidth(5);
         
-        TableUtils.set_cell_padding(
-            tb_products,
-            Theme.TOP_PADDING,
-            Theme.LEFT_PADDING,
-            Theme.BOTTOM_PADDING,
-            Theme.RIGHT_PADDING
-        );
+        TableUtils.set_cell_padding(tb_products, Theme.TOP, Theme.LEFT, Theme.BOTTOM, Theme.RIGHT);
         
         sp_table_products = new JScrollPane();
         sp_table_products.setViewportView(tb_products);
