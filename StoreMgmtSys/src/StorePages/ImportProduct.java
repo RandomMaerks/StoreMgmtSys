@@ -86,7 +86,7 @@ public class ImportProduct extends JPanel {
     }
     
     private void btn_irc_imp_date_clicked(ActionEvent event) {
-        
+        fr_irc_calendar.setVisible(true);
     }
     
     private void btn_irc_add_line_clicked(ActionEvent event) {
@@ -220,11 +220,13 @@ public class ImportProduct extends JPanel {
         
         lb_irc_imp_date = new JLabel("Ngày nhập");
         
-        btn_irc_imp_date = new JButton(data.get_date());
-        btn_irc_imp_date.addActionListener(this::btn_irc_imp_date_clicked);
-        btn_irc_imp_date.setHorizontalAlignment(SwingConstants.LEFT);
+        tf_irc_imp_date = new JTextField(data.get_date());
+        tf_irc_imp_date.setEditable(false);
         
-        fr_irc_imp_date = new Calendar();
+        btn_irc_imp_date = new JButton("Chọn ngày...");
+        btn_irc_imp_date.addActionListener(this::btn_irc_imp_date_clicked);
+        
+        fr_irc_calendar = new Calendar(tf_irc_imp_date);
         
         pn_irc_imp_line = new JPanel();
         
@@ -296,7 +298,10 @@ public class ImportProduct extends JPanel {
             )
             .addGroup(gl_irc_main.createParallelGroup()
                 .addComponent(lb_irc_imp_date)
-                .addComponent(btn_irc_imp_date, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
+                .addGroup(gl_irc_main.createSequentialGroup()
+                    .addComponent(tf_irc_imp_date)
+                    .addComponent(btn_irc_imp_date)
+                )
                 .addComponent(pn_irc_imports)
             )
             .addGroup(gl_irc_main.createParallelGroup()
@@ -334,7 +339,10 @@ public class ImportProduct extends JPanel {
             .addGap(10, 10, 10)
             .addGroup(gl_irc_main.createSequentialGroup()
                 .addComponent(lb_irc_imp_date)
-                .addComponent(btn_irc_imp_date)
+                .addGroup(gl_irc_main.createParallelGroup()
+                    .addComponent(tf_irc_imp_date)
+                    .addComponent(btn_irc_imp_date)
+                )
                 .addComponent(pn_irc_imports)
             )
             .addGap(10, 10, 10)
@@ -388,8 +396,9 @@ public class ImportProduct extends JPanel {
     private JLabel lb_irc_vendor;
     private JComboBox cb_irc_vendor;
     private JLabel lb_irc_imp_date;
+    private JTextField tf_irc_imp_date;
     private JButton btn_irc_imp_date;
-    private JFrame fr_irc_imp_date;
+    private JFrame fr_irc_calendar;
     private JPanel pn_irc_imp_line;
     private JPanel pn_irc_imports;
     private JButton btn_irc_add_line;
