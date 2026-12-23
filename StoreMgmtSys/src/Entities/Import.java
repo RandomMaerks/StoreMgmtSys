@@ -1,0 +1,99 @@
+package Entities;
+
+import Accounts.Vendor;
+import java.util.ArrayList;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+
+public class Import {
+    private String id = "";
+    private Vendor vendor = null;
+    private Date date = null;
+    private int amount_paid = 0;
+    private String note = "";
+    
+    SimpleDateFormat date_format = new SimpleDateFormat("dd/MM/yyyy");
+    
+    public ArrayList<ImportLine> import_lines = new ArrayList<>();
+    
+    // Constructors
+    public Import(String id, Date date, Vendor vendor) {
+        this.id = id;
+        this.date = date;
+        this.vendor = vendor;
+        
+        this.vendor.imports.add(this);
+    }
+    public Import(String id, String date, Vendor vendor) {
+        this.id = id;
+        set_date(date);
+        this.vendor = vendor;
+        
+        this.vendor.imports.add(this);
+    }
+    public Import(String id, Date date, Vendor vendor, ArrayList import_lines) {
+        this.id = id;
+        this.date = date;
+        this.vendor = vendor;
+        this.import_lines = import_lines;
+        
+        this.vendor.imports.add(this);
+    }
+    public Import(String id, String date, Vendor vendor, ArrayList import_lines) {
+        this.id = id;
+        set_date(date);
+        this.vendor = vendor;
+        this.import_lines = import_lines;
+        
+        this.vendor.imports.add(this);
+    }
+        
+    // Setter methods
+    public void set_id(String id) { this.id = id; }
+    public void set_date(Date date) { this.date = date; }
+    public void set_vendor(Vendor vendor) { this.vendor = vendor; }
+    public void set_date(String date) {
+        try { 
+            this.date = date_format.parse(date);
+        } catch (ParseException e) {
+            this.date = null;
+        }
+    }
+    public void set_amount_paid(int paid) { this.amount_paid = paid; }
+    public void set_note(String note) { this.note = note; }
+    
+    // Getter methods
+    public String get_id() { return id; }
+    public String get_date() { 
+        if (date == null) return "";
+        return date_format.format(date);
+    }
+    public Vendor get_vendor() { return vendor; }
+    public int get_amount_paid() { return amount_paid; }
+    public String get_status() {
+        int debt = get_amount_debt();
+        int total = get_amount_total();
+        if (debt == 0) {
+            return "Đã thanh toán";
+        } else if (debt == total) {
+            return "Nợ toàn phần";
+        } else if (debt > total) {
+            return "Thừa tiền";
+        } else {
+            return "Nợ một phần";
+        }
+    }
+    public int get_amount_debt() { return get_amount_total() - amount_paid; }
+    public String get_note() { return this.note; }
+    
+    // Import lines
+    public int get_line_count() { return import_lines.size(); }
+    public int get_amount_total() {
+        int total = 0;
+        for (ImportLine l : import_lines) {
+            total += l.get_total();
+        }
+        return total;
+    }
+}

@@ -84,8 +84,6 @@ public class Customer {
     }
 
     // Invoices
-    public void add_invoice(Invoice invoice) { this.invoices.add(invoice); }
-    public Invoice get_invoice(int index) { return invoices.get(index); }
     public int get_invoice_count() { return invoices.size(); }
     public int get_total_spending() {
         int total = 0;

@@ -3,6 +3,9 @@ package StoreMgmtSys;
 import Accounts.Account;
 import Accounts.Customer;
 import Accounts.Employee;
+import Accounts.Vendor;
+import Entities.Import;
+import Entities.ImportLine;
 import Entities.Invoice;
 import Entities.Line;
 import Entities.Product;
@@ -141,6 +144,36 @@ public class MainClass {
                 new Line(Product.get_product("0023"), 1),
                 new Line(Product.get_product("0007"), 1),
                 new Line(Product.get_product("0009"), 2)                
+            ))
+        ));
+        
+        d.vendor_list.add(new Vendor("Đại lý Bánh kẹo DucDuc", "", "0657483921", "Kho 3, KCN Quang Minh, Hà Nội"));
+        d.vendor_list.add(new Vendor("Công ty CP Nước giải khát Miền Bắc", "", "0663271283", "88 Giải Phóng, Hà Nội"));
+        d.vendor_list.add(new Vendor("Nhà phân phối Thực phẩm An Phát", "", "0912284295", "25 Lê Văn Lương, Hà Nội"));
+        
+        d.import_list.add(new Import(
+            "ABC1272436", "26/03/2026", d.vendor_list.get(0),
+            new ArrayList<>(Arrays.asList(
+                new ImportLine(Product.get_product("0011"), 40),
+                new ImportLine(Product.get_product("0014"), 100, 2),
+                new ImportLine(Product.get_product("0013"), 30)
+            ))
+        ));
+        d.import_list.get(0).set_amount_paid(1481000);
+        d.import_list.add(new Import(
+            "ABC1272489", "18/12/2026", d.vendor_list.get(1),
+            new ArrayList<>(Arrays.asList(
+                new ImportLine(Product.get_product("0016"), 150),
+                new ImportLine(Product.get_product("0019"), 60),
+                new ImportLine(Product.get_product("0020"), 60)
+            ))
+        ));
+        d.import_list.get(1).set_amount_paid(1000000);
+        d.import_list.add(new Import(
+            "ABC1272393", "17/09/2026", d.vendor_list.get(2),
+            new ArrayList<>(Arrays.asList(
+                new ImportLine(Product.get_product("0021"), 20),
+                new ImportLine(Product.get_product("0025"), 12)
             ))
         ));
     }

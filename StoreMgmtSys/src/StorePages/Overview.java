@@ -10,16 +10,20 @@ import javax.swing.*;
 
 import java.awt.event.*;
 
-public class Overview extends JPanel {    
-    public Overview(Data data) {        
+public class Overview extends JPanel {
+    protected Data data = null;
+    
+    public Overview(Data data) {
+        this.data = data;
         init_components();
+        set_date();
     }
     
     public void set_callback(Runnable callback) {
         btn_selling.addActionListener(e -> callback.run());
     }
     
-    public void set_date(String date) { lb_date.setText("Hôm nay, " + date); }
+    public void set_date() { lb_date.setText("Hôm nay, " + data.get_date()); }
     
     public void set_profit_current(int amount) { pn_profit_current.set_data(amount + "đ"); }
     public void set_profit_total(int amount) { pn_profit_total.set_data(amount + "đ"); }

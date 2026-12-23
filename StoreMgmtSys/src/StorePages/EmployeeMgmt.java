@@ -230,7 +230,8 @@ public class EmployeeMgmt extends JPanel {
                 "Hôm nay",
                 "7 ngày gần nhất",
                 "Tháng này",
-                "Năm nay"
+                "Năm nay",
+                "Tất cả"
             }
         );
         cb_pbe_timerange.setSelectedIndex(1);

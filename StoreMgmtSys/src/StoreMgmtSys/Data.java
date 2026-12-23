@@ -3,18 +3,30 @@ package StoreMgmtSys;
 import Accounts.Account;
 import Accounts.Customer;
 import Accounts.Employee;
+import Accounts.Vendor;
+import Entities.Import;
 import Entities.Invoice;
 import Entities.Product;
+import java.text.SimpleDateFormat;
 
 import java.util.ArrayList;
+import java.util.Date;
 
 public class Data {
     public String store_name;
+    
+    SimpleDateFormat date_format = new SimpleDateFormat("dd/MM/yyyy");
+    public Date current_date = new Date();
+    
     public ArrayList<Account> account_list = new ArrayList<>();
     public ArrayList<Customer> customer_list = new ArrayList<>();
     public ArrayList<Product> product_list = new ArrayList<>();
     public ArrayList<Employee> employee_list = new ArrayList<>();
     public ArrayList<Invoice> invoice_list = new ArrayList<>();
+    public ArrayList<Import> import_list = new ArrayList<>();
+    public ArrayList<Vendor> vendor_list = new ArrayList<>();
         
     public Data() {}
+    
+    public String get_date() { return date_format.format(current_date); }
 }

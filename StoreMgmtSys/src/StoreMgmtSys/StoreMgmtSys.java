@@ -147,7 +147,7 @@ public class StoreMgmtSys extends JFrame {
     
     private void btn_store_overview_clicked(ActionEvent event) { set_page("OVERVIEW"); }
     private void btn_store_productmgmt_clicked(ActionEvent event) { set_page("PRODUCT"); }
-    public void pn_overview_btn_selling_clicked() { set_page("PRODUCT"); }
+    public void pn_overview_btn_selling_clicked() { set_page("SELLING"); }
     private void btn_store_sellingmgmt_clicked(ActionEvent event) { set_page("SELLING"); }
     private void btn_store_stockmgmt_clicked(ActionEvent event) { set_page("STOCK"); }
     private void btn_store_customermgmt_clicked(ActionEvent event) { set_page("CUSTOMER"); }
@@ -332,7 +332,6 @@ public class StoreMgmtSys extends JFrame {
         
         pn_overview = new StorePages.Overview(this.data);
         pn_store_content.add(pn_overview, "OVERVIEW");
-        pn_overview.set_date(date_format.format(current_date));
         pn_overview.set_callback(() -> pn_overview_btn_selling_clicked());
         
         pn_sellingmgmt = new StorePages.SellingMgmt(this.data);
