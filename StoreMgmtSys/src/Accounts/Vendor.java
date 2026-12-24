@@ -30,6 +30,7 @@ public class Vendor {
     public String get_contact_name() { return contact_name; }
     public String get_phone() { return phone; }
     public String get_address() { return address; }
+    @Override public String toString() { return name; }
     
     // Setter methods
     public void set_name(String name) { this.name = name; }
