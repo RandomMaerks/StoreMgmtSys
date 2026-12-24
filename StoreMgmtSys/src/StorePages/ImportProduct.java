@@ -127,9 +127,11 @@ public class ImportProduct extends JPanel {
                 pn_irc_imp_lines.revalidate();
                 pn_irc_imp_lines.repaint();
                 
-                get_import_amount_total();
+                update_import_amount_total();
             }
         });
+        
+        update_import_amount_total();
     }
     
     private void btn_irc_cancel_clicked(ActionEvent event) {
@@ -172,6 +174,7 @@ public class ImportProduct extends JPanel {
             return;
         }
         new_import.set_note(note);
+        new_import.update_product();
         
         data.import_list.add(new_import);
         tb_imp_selected_row = data.import_list.size() - 1;
@@ -259,7 +262,7 @@ public class ImportProduct extends JPanel {
                 tb_products_key_released(event);
             }
         });
-        tb_imports.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_ALL_COLUMNS);
+        tb_imports.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_NEXT_COLUMN);
         
         DefaultTableColumnModel tbcm_products = (DefaultTableColumnModel) tb_imports.getColumnModel();
         tbcm_products.getColumn(0).setPreferredWidth(5);

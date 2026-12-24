@@ -4,6 +4,7 @@ import Accounts.Account;
 import Accounts.Customer;
 import Accounts.Employee;
 import Accounts.Vendor;
+import Entities.Export;
 import Entities.Import;
 import Entities.Invoice;
 import Entities.Product;
@@ -24,6 +25,7 @@ public class Data {
     public ArrayList<Employee> employee_list = new ArrayList<>();
     public ArrayList<Invoice> invoice_list = new ArrayList<>();
     public ArrayList<Import> import_list = new ArrayList<>();
+    public ArrayList<Export> export_list = new ArrayList<>();
     public ArrayList<Vendor> vendor_list = new ArrayList<>();
         
     public Data() {}

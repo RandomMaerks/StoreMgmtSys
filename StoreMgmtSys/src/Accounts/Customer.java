@@ -53,6 +53,7 @@ public class Customer {
         return date_format.format(birthday); 
     }
     public int get_debt() { return debt; }
+    @Override public String toString() { return name; }
     
     // Setter methods
     public void set_name(String name) { this.name = name; }

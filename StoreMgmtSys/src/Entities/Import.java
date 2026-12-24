@@ -100,4 +100,10 @@ public class Import {
         }
         return total;
     }
+    public void update_product() {
+        for (ImportLine l : import_lines) {
+            Product p = l.get_product();
+            p.set_quantity(p.get_quantity() + l.get_quantity());
+        }
+    }
 }

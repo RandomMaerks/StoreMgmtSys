@@ -33,6 +33,7 @@ public class Employee {
     public String get_name() { return this.name; }
     public String get_phone() { return this.phone; }
     public Account get_account() { return this.account; }
+    @Override public String toString() { return name; }
     
     // Setter methods
     public void set_name(String name) {
