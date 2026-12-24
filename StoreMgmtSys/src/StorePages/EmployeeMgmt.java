@@ -150,7 +150,6 @@ public class EmployeeMgmt extends JPanel {
     
     private void cb_pbe_timerange_selected(ActionEvent event) {
         String timerange = (String) this.cb_pbe_timerange.getSelectedItem();
-        System.out.println(timerange);
     }
     
     private void init_components() {

@@ -74,6 +74,7 @@ public class Product {
     public String get_status() { return status; }
     public int get_selling_price() { return this.selling_price; }
     public int get_quantity() { return this.quantity; }
+    @Override public String toString() { return name; }
     
     public static Product get_product(String id) {
         for (Product p : all_products) {

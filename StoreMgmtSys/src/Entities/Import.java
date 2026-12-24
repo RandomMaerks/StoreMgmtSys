@@ -7,6 +7,8 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 
 public class Import {
+    private static int import_count = 0;
+    
     private String id = "";
     private Vendor vendor = null;
     private Date date = null;
@@ -18,30 +20,30 @@ public class Import {
     public ArrayList<ImportLine> import_lines = new ArrayList<>();
     
     // Constructors
-    public Import(String id, Date date, Vendor vendor) {
-        this.id = id;
+    public Import(Date date, Vendor vendor) {
+        set_id();
         this.date = date;
         this.vendor = vendor;
         
         this.vendor.imports.add(this);
     }
-    public Import(String id, String date, Vendor vendor) {
-        this.id = id;
+    public Import(String date, Vendor vendor) {
+        set_id();
         set_date(date);
         this.vendor = vendor;
         
         this.vendor.imports.add(this);
     }
-    public Import(String id, Date date, Vendor vendor, ArrayList import_lines) {
-        this.id = id;
+    public Import(Date date, Vendor vendor, ArrayList<ImportLine> import_lines) {
+        set_id();
         this.date = date;
         this.vendor = vendor;
         this.import_lines = import_lines;
         
         this.vendor.imports.add(this);
     }
-    public Import(String id, String date, Vendor vendor, ArrayList import_lines) {
-        this.id = id;
+    public Import(String date, Vendor vendor, ArrayList<ImportLine> import_lines) {
+        set_id();
         set_date(date);
         this.vendor = vendor;
         this.import_lines = import_lines;
@@ -50,7 +52,9 @@ public class Import {
     }
         
     // Setter methods
-    public void set_id(String id) { this.id = id; }
+    private void set_id() {
+        this.id = String.format("PN%05d", (import_count++) + 1);
+    }
     public void set_date(Date date) { this.date = date; }
     public void set_vendor(Vendor vendor) { this.vendor = vendor; }
     public void set_date(String date) {

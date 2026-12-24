@@ -147,12 +147,12 @@ public class MainClass {
             ))
         ));
         
-        d.vendor_list.add(new Vendor("Đại lý Bánh kẹo DucDuc", "", "0657483921", "Kho 3, KCN Quang Minh, Hà Nội"));
-        d.vendor_list.add(new Vendor("Công ty CP Nước giải khát Miền Bắc", "", "0663271283", "88 Giải Phóng, Hà Nội"));
-        d.vendor_list.add(new Vendor("Nhà phân phối Thực phẩm An Phát", "", "0912284295", "25 Lê Văn Lương, Hà Nội"));
+        d.vendor_list.add(new Vendor("Đại lý Bánh kẹo DucDuc", "Anh Đức", "0657483921", "Kho 3, KCN Quang Minh, Hà Nội"));
+        d.vendor_list.add(new Vendor("Công ty CP Nước giải khát Miền Bắc", "Chị Hương", "0663271283", "88 Giải Phóng, Hà Nội"));
+        d.vendor_list.add(new Vendor("Nhà phân phối Thực phẩm An Phát", "Anh Phát", "0912284295", "25 Lê Văn Lương, Hà Nội"));
         
         d.import_list.add(new Import(
-            "ABC1272436", "26/03/2026", d.vendor_list.get(0),
+            "26/03/2026", d.vendor_list.get(0),
             new ArrayList<>(Arrays.asList(
                 new ImportLine(Product.get_product("0011"), 40),
                 new ImportLine(Product.get_product("0014"), 100, 2),
@@ -161,7 +161,7 @@ public class MainClass {
         ));
         d.import_list.get(0).set_amount_paid(1481000);
         d.import_list.add(new Import(
-            "ABC1272489", "18/12/2026", d.vendor_list.get(1),
+            "18/12/2026", d.vendor_list.get(1),
             new ArrayList<>(Arrays.asList(
                 new ImportLine(Product.get_product("0016"), 150),
                 new ImportLine(Product.get_product("0019"), 60),
@@ -170,7 +170,7 @@ public class MainClass {
         ));
         d.import_list.get(1).set_amount_paid(1000000);
         d.import_list.add(new Import(
-            "ABC1272393", "17/09/2026", d.vendor_list.get(2),
+            "17/09/2026", d.vendor_list.get(2),
             new ArrayList<>(Arrays.asList(
                 new ImportLine(Product.get_product("0021"), 20),
                 new ImportLine(Product.get_product("0025"), 12)
