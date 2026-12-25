@@ -54,16 +54,14 @@ public class StoreMgmtSys extends JFrame {
             btn_store_vendormgmt.setVisible(true);
             btn_store_statistics.setVisible(true);
             btn_store_employeemgmt.setVisible(true);
-            btn_store_shiftmgmt.setVisible(true);
             btn_store_settings.setVisible(true);
         
             set_page("OVERVIEW");
             highlight_navbtns("OVERVIEW");
         } else if (permission_level == 2) {
+            btn_store_overview.setVisible(true);
             btn_store_sellingmgmt.setVisible(true);
-            btn_store_shiftmgmt.setVisible(true);
             
-            btn_store_overview.setVisible(false);
             btn_store_productmgmt.setVisible(false);
             btn_store_stockmgmt.setVisible(false);
             btn_store_importproduct.setVisible(false);
@@ -123,7 +121,6 @@ public class StoreMgmtSys extends JFrame {
         btn_store_vendormgmt.set_activated(false);
         btn_store_statistics.set_activated(false);
         btn_store_employeemgmt.set_activated(false);
-        btn_store_shiftmgmt.set_activated(false);
         btn_store_settings.set_activated(false);
         
         switch (page) {
@@ -166,10 +163,6 @@ public class StoreMgmtSys extends JFrame {
             case "EMPLOYEE":
                 btn_store_employeemgmt.set_activated(true);
                 pn_employeemgmt.reset();
-                break;
-            case "SHIFT":
-                btn_store_shiftmgmt.set_activated(true);
-                pn_shiftmgmt.reset();
                 break;
             case "SETTINGS":
                 btn_store_settings.set_activated(true);
@@ -350,9 +343,6 @@ public class StoreMgmtSys extends JFrame {
         btn_store_employeemgmt = new NavigationButton("Nhân viên & ca làm");
         btn_store_employeemgmt.addActionListener(this::btn_store_employeemgmt_clicked);
         
-        btn_store_shiftmgmt = new NavigationButton("Ca làm của tôi");
-        btn_store_shiftmgmt.addActionListener(this::btn_store_shiftmgmt_clicked);
-        
         btn_store_settings = new NavigationButton("Cài đặt");
         btn_store_settings.addActionListener(this::btn_store_settings_clicked);    
         
@@ -400,9 +390,6 @@ public class StoreMgmtSys extends JFrame {
         pn_employeemgmt = new StorePages.EmployeeMgmt(this.data);
         pn_store_content.add(pn_employeemgmt, "EMPLOYEE");
         
-        pn_shiftmgmt = new StorePages.CurrentShiftMgmt(this.data);
-        pn_store_content.add(pn_shiftmgmt, "SHIFT");
-        
         pn_settings = new StorePages.Settings(this.data);
         pn_store_content.add(pn_settings, "SETTINGS");
         
@@ -425,7 +412,6 @@ public class StoreMgmtSys extends JFrame {
             .addComponent(btn_store_vendormgmt, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addComponent(btn_store_statistics, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addComponent(btn_store_employeemgmt, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addComponent(btn_store_shiftmgmt, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addComponent(btn_store_settings, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
         gl_store_navbtns.setVerticalGroup(
@@ -440,7 +426,6 @@ public class StoreMgmtSys extends JFrame {
             .addComponent(btn_store_vendormgmt)
             .addComponent(btn_store_statistics)
             .addComponent(btn_store_employeemgmt)
-            .addComponent(btn_store_shiftmgmt)
             .addComponent(btn_store_settings)
         );
         
@@ -510,7 +495,6 @@ public class StoreMgmtSys extends JFrame {
     private NavigationButton btn_store_vendormgmt;
     private NavigationButton btn_store_statistics;
     private NavigationButton btn_store_employeemgmt;
-    private NavigationButton btn_store_shiftmgmt;
     private NavigationButton btn_store_settings;
     private JLabel lb_store_accname;
     private JLabel lb_store_accrole;
@@ -525,7 +509,6 @@ public class StoreMgmtSys extends JFrame {
     private StorePages.VendorMgmt pn_vendormgmt;
     private StorePages.Statistics pn_statistics;
     private StorePages.EmployeeMgmt pn_employeemgmt;
-    private StorePages.CurrentShiftMgmt pn_shiftmgmt;
     private StorePages.Settings pn_settings;
     // </editor-fold>
 }
