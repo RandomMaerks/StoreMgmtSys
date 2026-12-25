@@ -159,6 +159,8 @@ public class SellingMgmt extends JPanel {
     }
     
     private void update_product_list() {
+        Point old_position = sp_all_products.getViewport().getViewPosition();
+        
         String search_query = tf_search.getText().toLowerCase();
         if (search_query.isEmpty()) {
             pn_all_products.removeAll();
@@ -194,6 +196,8 @@ public class SellingMgmt extends JPanel {
             pn_all_products.revalidate();
             pn_all_products.repaint();
         }
+        
+        SwingUtilities.invokeLater(() -> sp_all_products.getViewport().setViewPosition(old_position));
     }
     
     private void update_layout() {
@@ -216,10 +220,8 @@ public class SellingMgmt extends JPanel {
             add(pn_invoice, BorderLayout.SOUTH);
         }
         
-        for (JPanel pn : alpn_all_products) {
-            pn.revalidate();
-            pn.repaint();
-        }
+        pn_all_products.revalidate();
+        pn_all_products.repaint();
         
         revalidate();
         repaint();
@@ -236,6 +238,8 @@ public class SellingMgmt extends JPanel {
     private void get_customer_rank(ActionEvent event) {
         if (cb_customers.getSelectedIndex() != 0) {
             Customer c = (Customer) cb_customers.getSelectedItem();
+            
+            if (c == null) return;
             
             int points = c.get_points();
             String rank = c.get_rank();
@@ -297,7 +301,7 @@ public class SellingMgmt extends JPanel {
             
         Employee employee = null;
         for (Employee e : data.employee_list) {
-            if (e.get_account() == data.current_account) {
+            if (data.acc_mgr.is_current_account(e.get_account())) {
                 employee = e;
                 break;
             }
@@ -321,6 +325,31 @@ public class SellingMgmt extends JPanel {
             "Thành công",
             JOptionPane.INFORMATION_MESSAGE
         );
+    }
+    
+    private void btn_add_customer_clicked(ActionEvent event) {
+        String customer_name = JOptionPane.showInputDialog(
+            this,
+            "Tên khách hàng:",
+            "Thêm khách hàng",
+            JOptionPane.QUESTION_MESSAGE
+        );
+        
+        if (customer_name == null) return;
+        
+        String customer_phone = JOptionPane.showInputDialog(
+            this,
+            "Số điện thoại:",
+            "Thêm khách hàng",
+            JOptionPane.QUESTION_MESSAGE
+        );
+        
+        if (customer_phone == null) return;
+        
+        Customer new_customer = new Customer(customer_name, customer_phone);
+        data.customer_list.add(new_customer);
+        
+        get_customer_names();
     }
     
     public void reset() {
@@ -347,7 +376,7 @@ public class SellingMgmt extends JPanel {
         
         pn_all_products = new ProductGrid();
         
-        JScrollPane sp_all_products = new JScrollPane(pn_all_products);
+        sp_all_products = new JScrollPane(pn_all_products);
         sp_all_products.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
         
         alpn_all_products = new ArrayList<>();
@@ -364,7 +393,8 @@ public class SellingMgmt extends JPanel {
         cb_customers.addActionListener(this::get_customer_rank);
         
         btn_add_customer = new JButton("+");
-        
+        btn_add_customer.addActionListener(this::btn_add_customer_clicked);
+            
         lb_cust_points = new JLabel("");
         lb_cust_points.setVisible(false);
         
@@ -517,6 +547,7 @@ public class SellingMgmt extends JPanel {
     private JLabel lb_title;
     private JTextField tf_search;
     private JPanel pn_all_products;
+    private JScrollPane sp_all_products;
     private ArrayList<ProductPanel> alpn_all_products;
     private JButton btn_delete_invoice;
     private JComboBox cb_customers;
@@ -565,7 +596,7 @@ class ProductPanel extends JPanel {
         lb_selling_price.setFont(Theme.FNT_SUBTITLE);
         lb_selling_price.setForeground(Theme.CLR_PRIMARY);
         
-        lb_quantity = new JLabel("Tồn " + product.get_quantity());
+        lb_quantity = new JLabel();
         
         GroupLayout gl_main = new GroupLayout(this);
         setLayout(gl_main);
@@ -608,6 +639,7 @@ class ProductPanel extends JPanel {
             setBackground(Color.LIGHT_GRAY);
             
             lb_quantity.setForeground(Theme.NEGATIVE);
+            lb_quantity.setText("Hết hàng");
         } else if (product.running_low()) {
             setBackground(Color.WHITE);
             
@@ -617,6 +649,7 @@ class ProductPanel extends JPanel {
             lb_quantity.addMouseListener(card_listener);
             
             lb_quantity.setForeground(Theme.NEUTRAL);
+            lb_quantity.setText("Tồn " + product.get_quantity());
         } else {
             setBackground(Color.WHITE);
             
@@ -624,6 +657,9 @@ class ProductPanel extends JPanel {
             ta_product_name.addMouseListener(card_listener);
             lb_selling_price.addMouseListener(card_listener);
             lb_quantity.addMouseListener(card_listener);
+            
+            lb_quantity.setForeground(Color.GRAY);
+            lb_quantity.setText("Tồn " + product.get_quantity());
         }
     }
     

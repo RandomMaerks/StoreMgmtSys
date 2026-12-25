@@ -1,6 +1,7 @@
 package StoreMgmtSys;
 
 import Accounts.Account;
+import Accounts.AccountManager;
 import Accounts.Customer;
 import Accounts.Employee;
 import Accounts.Vendor;
@@ -16,7 +17,7 @@ import java.util.Date;
 public class Data {
     public String store_name;
     
-    public Account current_account = null;
+    public AccountManager acc_mgr = null;
     
     SimpleDateFormat date_format = new SimpleDateFormat("dd/MM/yyyy");
     public Date current_date = new Date();

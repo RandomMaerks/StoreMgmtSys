@@ -3,7 +3,14 @@ package Accounts;
 import java.util.ArrayList;
 
 public class AccountManager {
-    private final ArrayList<Account> accountList = new ArrayList<>();
+    private ArrayList<Account> account_list;
+    private Account current_account;
+    
+    public AccountManager(ArrayList<Account> account_list) {
+        this.account_list = account_list;
+    }
+    
+    /*
     public boolean addAccount(Account acc) {
         if (acc == null) {
             return false;
@@ -18,6 +25,7 @@ public class AccountManager {
         System.out.println("Đã thêm tài khoản: " + acc.get_username());
         return true;
     }
+    
     public boolean updateAccount(String username, String newName, String newPhone, int newPermissionLevel) {
         for (Account acc : accountList) {
             if (acc.get_username().equalsIgnoreCase(username)) {
@@ -45,9 +53,9 @@ public class AccountManager {
         }
         return result;
     }
-
+*/
     public boolean changePassword(String username, String oldPass, String newPass) {
-        for (Account acc : accountList) {
+        for (Account acc : account_list) {
             if (acc.is_correct_credentials(username, oldPass)) {
                 try {
                     acc.set_password(newPass);
@@ -62,14 +70,20 @@ public class AccountManager {
     }
 
     public Account login(String username, String password) {
-        for (Account acc : accountList) {
+        for (Account acc : account_list) {
             if (acc.is_correct_credentials(username, password)) {
+                this.current_account = acc;
                 return acc;
             }
         }
         return null;
     }
-    public ArrayList<Account> getAllAccounts() {
-        return accountList;
+    
+    public Account get_current_account() { return current_account; }
+    public boolean is_current_account(Account acc) { return current_account == acc; }
+    
+    public boolean logout() {
+        this.current_account = null;
+        return true;
     }
 }

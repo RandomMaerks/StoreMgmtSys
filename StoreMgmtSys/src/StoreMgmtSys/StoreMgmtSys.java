@@ -2,24 +2,20 @@ package StoreMgmtSys;
 
 import ThemedContainer.Theme;
 import Accounts.Account;
+import Accounts.AccountManager;
 import ThemedContainer.NavigationButton;
 
 import java.awt.*;
 import java.awt.event.*;
-import java.text.SimpleDateFormat;
-
-import java.util.Date;
 
 import javax.swing.*;
 
 public class StoreMgmtSys extends JFrame {
     protected Data data = null;
     
-    SimpleDateFormat date_format = new SimpleDateFormat("dd/MM/yyyy");
-    Date current_date = new Date();
-    
     public StoreMgmtSys(Data data) {
         this.data = data;
+        data.acc_mgr = new AccountManager(data.account_list);
         
         init_components();
     }
@@ -34,33 +30,65 @@ public class StoreMgmtSys extends JFrame {
             return;
         }
         
-        for (Account a : data.account_list) {
-            if (a.is_correct_credentials(username, password)) {
-                data.current_account = a;
-                
-                lb_login_warning.setVisible(false);
-                
-                setContentPane(pn_store_main);
-                revalidate();
-                repaint();
-                pack();
-                
-                set_page("OVERVIEW");
-                highlight_navbtns("OVERVIEW");
-                
-                lb_store_accname.setText(a.get_name());
-                lb_store_accrole.setText(a.get_role());
-                
-                lb_store_title.setText(data.store_name);
-                
-                setSize(new java.awt.Dimension(1280, 720));
-                
-                return;
-            }
+        Account acc = data.acc_mgr.login(username, password);
+        if (acc != null) {
+            activate_home_page(acc);
+        } else {
+            lb_login_warning.setText("Tên đăng nhập hoặc mật khẩu chưa đúng.");
+            lb_login_warning.setVisible(true);
+        }
+    }
+    
+    private void activate_home_page(Account acc) {
+        lb_login_warning.setVisible(false);
+        
+        int permission_level = acc.get_permission_level();
+        if (permission_level == 3) {
+            btn_store_overview.setVisible(true);
+            btn_store_sellingmgmt.setVisible(true);
+            btn_store_productmgmt.setVisible(true);
+            btn_store_stockmgmt.setVisible(true);
+            btn_store_importproduct.setVisible(true);
+            btn_store_exportproduct.setVisible(true);
+            btn_store_customermgmt.setVisible(true);
+            btn_store_vendormgmt.setVisible(true);
+            btn_store_statistics.setVisible(true);
+            btn_store_employeemgmt.setVisible(true);
+            btn_store_shiftmgmt.setVisible(true);
+            btn_store_settings.setVisible(true);
+        
+            set_page("OVERVIEW");
+            highlight_navbtns("OVERVIEW");
+        } else if (permission_level == 2) {
+            btn_store_sellingmgmt.setVisible(true);
+            btn_store_shiftmgmt.setVisible(true);
+            
+            btn_store_overview.setVisible(false);
+            btn_store_productmgmt.setVisible(false);
+            btn_store_stockmgmt.setVisible(false);
+            btn_store_importproduct.setVisible(false);
+            btn_store_exportproduct.setVisible(false);
+            btn_store_customermgmt.setVisible(false);
+            btn_store_vendormgmt.setVisible(false);
+            btn_store_statistics.setVisible(false);
+            btn_store_employeemgmt.setVisible(false);
+            btn_store_settings.setVisible(false);
+            
+            set_page("SELLING");
+            highlight_navbtns("SELLING");
         }
         
-        lb_login_warning.setText("Tên đăng nhập hoặc mật khẩu chưa đúng.");
-        lb_login_warning.setVisible(true);
+        lb_store_accname.setText(acc.get_name());
+        lb_store_accrole.setText(acc.get_role());
+                
+        lb_store_title.setText(data.store_name);
+                
+        setContentPane(pn_store_main);
+        revalidate();
+        repaint();
+        pack();        
+        
+        setSize(new Dimension(1280, 720));
     }
     
     private void btn_store_logout_clicked(ActionEvent event) {
@@ -72,7 +100,7 @@ public class StoreMgmtSys extends JFrame {
         );
         
         if (option == JOptionPane.YES_NO_OPTION) {
-            data.current_account = null;
+            data.acc_mgr.logout();
             
             setContentPane(pn_login_main);
             revalidate();
@@ -80,7 +108,7 @@ public class StoreMgmtSys extends JFrame {
             pack();
             
             
-            setSize(new java.awt.Dimension(1280, 720));
+            setSize(new Dimension(1280, 720));
         }
     }
     
