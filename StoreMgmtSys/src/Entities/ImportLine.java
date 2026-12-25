@@ -29,7 +29,7 @@ public class ImportLine {
     
     public int get_total() {
         int full_price = quantity * product.get_purchase_price();
-        double discount_price = full_price * (1 - discount / 100);
+        double discount_price = full_price * (1 - discount / 100.0);
         return (int) discount_price;
     }
 }

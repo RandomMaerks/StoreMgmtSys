@@ -83,6 +83,14 @@ public class Customer {
         else if (500 <= points) return "Kim cương";
         else return "Thành viên";
     }
+    public int get_discount_percent() {
+        return switch (get_rank()) {
+            case "Bạc" -> 1;
+            case "Vàng" -> 2;
+            case "Kim cương" -> 3;
+            default -> 0;
+        };
+    }
 
     // Invoices
     public int get_invoice_count() { return invoices.size(); }

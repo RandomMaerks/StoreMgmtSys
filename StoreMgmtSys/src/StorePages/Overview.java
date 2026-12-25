@@ -31,6 +31,10 @@ public class Overview extends JPanel {
     public void set_prod_runninglow(int amount) { pn_prod_runninglow.set_data(amount + ""); }
     public void set_prod_nearexpiry(int amount) { pn_prod_nearexpiry.set_data(amount + ""); }
     
+    public void reset() {
+        
+    }
+    
     // <editor-fold defaultstate="collapsed" desc="UI component initialization"> 
     private void init_components() {
         // Object initialization

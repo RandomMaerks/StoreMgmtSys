@@ -14,7 +14,7 @@ import javax.swing.*;
 
 public class StoreMgmtSys extends JFrame {
     protected Data data = null;
-    Account current_account = null;
+    public static Account current_account = null;
     
     SimpleDateFormat date_format = new SimpleDateFormat("dd/MM/yyyy");
     Date current_date = new Date();
@@ -102,39 +102,51 @@ public class StoreMgmtSys extends JFrame {
         switch (page) {
             case "OVERVIEW":
                 btn_store_overview.set_activated(true);
+                pn_overview.reset();
                 break;
             case "SELLING":
                 btn_store_sellingmgmt.set_activated(true);
+                pn_sellingmgmt.reset();
                 break;
             case "PRODUCT":
                 btn_store_productmgmt.set_activated(true);
+                pn_productmgmt.reset();
                 break;
             case "STOCK":
                 btn_store_stockmgmt.set_activated(true);
+                pn_stockmgmt.reset();
                 break;
             case "IMPORT":
                 btn_store_importproduct.set_activated(true);
+                pn_importproduct.reset();
                 break;
             case "EXPORT":
                 btn_store_exportproduct.set_activated(true);
+                pn_exportproduct.reset();
                 break;
             case "CUSTOMER":
                 btn_store_customermgmt.set_activated(true);
+                pn_customermgmt.reset();
                 break;
             case "VENDOR":
                 btn_store_vendormgmt.set_activated(true);
+                pn_vendormgmt.reset();
                 break;
             case "STATISTICS":
                 btn_store_statistics.set_activated(true);
+                pn_statistics.reset();
                 break;
             case "EMPLOYEE":
                 btn_store_employeemgmt.set_activated(true);
+                pn_employeemgmt.reset();
                 break;
             case "SHIFT":
                 btn_store_shiftmgmt.set_activated(true);
+                pn_shiftmgmt.reset();
                 break;
             case "SETTINGS":
                 btn_store_settings.set_activated(true);
+                pn_settings.reset();
                 break;
         }
     }

@@ -1,14 +1,19 @@
 package StorePages;
 
+import Accounts.Customer;
+import Accounts.Employee;
 import Addon.TextPrompt;
+import Entities.Invoice;
 import Entities.Line;
 import Entities.Product;
 import StoreMgmtSys.Data;
+import StoreMgmtSys.StoreMgmtSys;
 import ThemedContainer.ColoredButton;
 import ThemedContainer.Theme;
 import java.awt.*;
 import java.awt.event.*;
 import java.util.ArrayList;
+import java.util.Date;
 import javax.swing.*;
 import javax.swing.event.*;
 
@@ -31,6 +36,8 @@ public class SellingMgmt extends JPanel {
         pn_all_lines.revalidate();
         pn_all_lines.repaint();
         
+        btn_process.setEnabled(true);
+        
         pn_partline.set_callback(() -> {
             int index = pn_all_lines.getComponentZOrder(pn_partline);
             
@@ -43,6 +50,10 @@ public class SellingMgmt extends JPanel {
                 
                 update_line_amount_total();
             }
+            
+            if (alpn_all_lines.isEmpty()) {
+                btn_process.setEnabled(false);
+            }
         });
         
         update_line_amount_total();
@@ -50,26 +61,51 @@ public class SellingMgmt extends JPanel {
     
     private int get_line_amount_presale() {
         int total = 0;
-        for (LinePanel pn : alpn_all_lines) { total += pn.get_total_presale(); }
+        for (LinePanel pn : alpn_all_lines) { total += pn.get_total_presale() - pn.get_total_discount(); }
         return total;
     }
     
-    private int get_line_amount_discount() {
-        int total = 0;
-        for (LinePanel pn : alpn_all_lines) { total += pn.get_total_discount(); }
-        return total;
+    private int get_invoice_discount() {
+        try {
+            int discount = Integer.parseInt(tf_discount.getText());
+            return (int)(get_line_amount_presale() * (discount / 100.0));
+        } catch (NumberFormatException e) {
+            return 0;
+        }
     }
     
-    private int get_line_amount_total() {
-        int total = 0;
-        for (LinePanel pn : alpn_all_lines) { total += pn.get_total(); }
-        return total;
+    private int get_rankexcl_discount() {
+        if (cb_customers.getSelectedIndex() != 0) {
+            Customer c = (Customer) cb_customers.getSelectedItem();
+            return (int)(get_line_amount_presale() * (c.get_discount_percent() / 100.0));
+        } else {
+            return 0;
+        }
+    }
+    
+    private String get_rankexcl_rank() {
+        if (cb_customers.getSelectedIndex() != 0) {
+            Customer c = (Customer) cb_customers.getSelectedItem();
+            return c.get_rank();
+        } else {
+            return "";
+        }
+    }
+    
+    private int get_invoice_amount_total() {
+        int presale = get_line_amount_presale();
+        int discount = get_invoice_discount();
+        int rankexcl_discount = get_rankexcl_discount();
+        int total = presale - discount - rankexcl_discount;
+        
+        return (total > 0) ? total : 0;
     }
     
     public void update_line_amount_total() {
         int presale = get_line_amount_presale();
-        int discount = get_line_amount_discount();
-        int total = get_line_amount_total();
+        int discount = get_invoice_discount();
+        int rankexcl_discount = get_rankexcl_discount();
+        int total = get_invoice_amount_total();
         
         lb_amount_total.setText(Theme.parse_currency(total));
         lb_amount_temp.setText(Theme.parse_currency(presale));
@@ -82,6 +118,31 @@ public class SellingMgmt extends JPanel {
             lb_display_discount.setVisible(false);
             lb_amount_discount.setText(Theme.parse_currency(0));
         }
+        if (rankexcl_discount > 0) {
+            lb_display_rankexcl.setText("Ưu đãi hạng " + get_rankexcl_rank());
+            lb_amount_rankexcl.setText("-" + Theme.parse_currency(rankexcl_discount));
+                
+            lb_display_rankexcl.setVisible(true);
+            lb_amount_rankexcl.setVisible(true);
+        } else {
+            lb_display_rankexcl.setText("");
+            lb_amount_rankexcl.setText("");
+                
+            lb_display_rankexcl.setVisible(false);
+            lb_amount_rankexcl.setVisible(false);
+        }
+    }
+    
+    private void clear_invoice() {
+        alpn_all_lines.clear();
+        
+        pn_all_lines.removeAll();
+        pn_all_lines.revalidate();
+        pn_all_lines.repaint();
+        
+        btn_process.setEnabled(false);
+        
+        update_line_amount_total();
     }
     
     private void btn_delete_invoice_clicked(ActionEvent event) {
@@ -93,9 +154,7 @@ public class SellingMgmt extends JPanel {
         );
         
         if (option == JOptionPane.YES_NO_OPTION) {
-            pn_all_lines.removeAll();
-            alpn_all_lines.clear();
-            update_line_amount_total();
+            clear_invoice();
         }
     }
     
@@ -117,15 +176,15 @@ public class SellingMgmt extends JPanel {
         if (getWidth() > 800) {
             pn_invoice.setPreferredSize(new Dimension(400, 0));
             
-            add(lb_title, bl_main.NORTH);
-            add(pn_product, bl_main.CENTER);
-            add(pn_invoice, bl_main.EAST);
+            add(lb_title, BorderLayout.NORTH);
+            add(pn_product, BorderLayout.CENTER);
+            add(pn_invoice, BorderLayout.EAST);
         } else {
             pn_invoice.setPreferredSize(new Dimension(0, 350));
             
-            add(lb_title, bl_main.NORTH);
-            add(pn_product, bl_main.CENTER);
-            add(pn_invoice, bl_main.SOUTH);
+            add(lb_title, BorderLayout.NORTH);
+            add(pn_product, BorderLayout.CENTER);
+            add(pn_invoice, BorderLayout.SOUTH);
         }
         
         for (JPanel pn : alpn_all_products) {
@@ -143,6 +202,95 @@ public class SellingMgmt extends JPanel {
         for (int i = 0; i < data.customer_list.size(); i++) {
             cb_customers.addItem(data.customer_list.get(i));
         }
+    }
+    
+    private void get_customer_rank(ActionEvent event) {
+        if (cb_customers.getSelectedIndex() != 0) {
+            Customer c = (Customer) cb_customers.getSelectedItem();
+            
+            int points = c.get_points();
+            String rank = c.get_rank();
+            int discount = c.get_discount_percent();
+            int debt = c.get_debt();
+            
+            lb_cust_points.setText(
+                "Hạng " + rank + 
+                " — Điểm: " + points +
+                (discount > 0 ? " • Ưu đãi " + discount + "%" : "") +
+                (debt > 0 ? " • Đang nợ " + Theme.parse_currency(debt) : "")
+            );
+            lb_cust_points.setVisible(true);
+        } else {
+            lb_cust_points.setText("");
+            lb_cust_points.setVisible(false);
+        }
+        
+        update_line_amount_total();
+    }
+    
+    private void btn_process_clicked(ActionEvent event) {
+        if (alpn_all_lines.isEmpty()) {
+            return;
+        }
+        
+        String input = JOptionPane.showInputDialog(
+            this,
+            "Khách trả (để trống nếu trả đủ):",
+            "Thanh toán",
+            JOptionPane.QUESTION_MESSAGE
+        );
+        
+        if (input.isEmpty()) { input = "" + get_invoice_amount_total(); }
+        
+        try {
+            int amount_paid = Integer.parseInt(input);
+            
+            ArrayList<Line> all_lines = new ArrayList<>();
+            for (LinePanel pn : alpn_all_lines) {
+                all_lines.add(pn.get_line());
+                pn.reduce_product_quantity();
+            }
+            
+            Customer customer = null;
+            if (cb_customers.getSelectedIndex() != 0) {
+                customer = (Customer) cb_customers.getSelectedItem();
+            }
+            
+            Employee employee = null;
+            for (Employee e : data.employee_list) {
+                if (e.get_account() == StoreMgmtSys.current_account) {
+                    employee = e;
+                    break;
+                }
+            }
+            
+            Date date = new Date();
+            
+            String status = "Thành công";
+            
+            Invoice invoice = new Invoice(
+                customer,
+                employee,
+                date,
+                status,
+                all_lines
+            );
+            
+            
+            clear_invoice();
+            update_product_list();
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(
+                this,
+                "Số tiền trả phải là số nguyên, đơn vị tiền tệ VND.",
+                "Lỗi thanh toán",
+                JOptionPane.ERROR_MESSAGE
+            );
+        }   
+    }
+    
+    public void reset() {
+        
     }
     
     private void init_components() {
@@ -174,6 +322,7 @@ public class SellingMgmt extends JPanel {
         
         cb_customers = new JComboBox();
         get_customer_names();
+        cb_customers.addActionListener(this::get_customer_rank);
         
         btn_add_customer = new JButton("+");
         
@@ -191,7 +340,14 @@ public class SellingMgmt extends JPanel {
         alpn_all_lines = new ArrayList<>();
         
         lb_discount = new JLabel("Giảm cả đơn (%)");
+        
         tf_discount = new JTextField();
+        DocumentListener listener = new DocumentListener() {
+            @Override public void insertUpdate(DocumentEvent event) { update_line_amount_total(); }
+            @Override public void removeUpdate(DocumentEvent event) { update_line_amount_total(); }
+            @Override public void changedUpdate(DocumentEvent event) { update_line_amount_total(); }
+        };
+        tf_discount.getDocument().addDocumentListener(listener);
         
         lb_display_temp = new JLabel("Tính tạm");
         
@@ -220,6 +376,8 @@ public class SellingMgmt extends JPanel {
         lb_amount_total.setForeground(Theme.CLR_PRIMARY);        
         
         btn_process = new ColoredButton("Thanh toán", Theme.CLR_PRIMARY, Color.WHITE);
+        btn_process.addActionListener(this::btn_process_clicked);
+        btn_process.setEnabled(false);
         
         // Product layout setup
         
@@ -251,6 +409,7 @@ public class SellingMgmt extends JPanel {
                 .addComponent(cb_customers)
                 .addComponent(btn_add_customer)
             )
+            .addComponent(lb_cust_points)
             .addComponent(sp_all_lines)
             .addGroup(gl_invoice.createSequentialGroup()
                 .addComponent(lb_discount)
@@ -280,6 +439,7 @@ public class SellingMgmt extends JPanel {
                 .addComponent(cb_customers, 30, 30, 30)
                 .addComponent(btn_add_customer, 30, 30, 30)
             )
+            .addComponent(lb_cust_points)
             .addComponent(sp_all_lines)
             .addGroup(gl_invoice.createParallelGroup(GroupLayout.Alignment.CENTER)
                 .addComponent(lb_discount)
@@ -513,7 +673,7 @@ class LinePanel extends JPanel {
             discount = Double.parseDouble(tf_discount.getText());
         } catch (Exception e) {}
         
-        return quantity * (int)(price * (discount / 100));
+        return quantity * (int)(price * (discount / 100.0));
     }
     
     public int get_total() {
@@ -524,7 +684,7 @@ class LinePanel extends JPanel {
             discount = Double.parseDouble(tf_discount.getText());
         } catch (Exception e) {}
         
-        return quantity * (int)(price * (1 - discount / 100));
+        return quantity * (int)(price * (1 - discount / 100.0));
     }
     
     private void update_total() {
@@ -536,12 +696,20 @@ class LinePanel extends JPanel {
         btn_delete.addActionListener(e -> callback.run());
     }
     
+    public void reduce_product_quantity() {
+        product.set_quantity(product.get_quantity() - (int) spnr_quantity.getValue());
+    }
+    
     public Line get_line() {
-        return new Line(
-            product,
-            (int) spnr_quantity.getValue(),
-            Double.parseDouble(tf_discount.getText())
-        );
+        int quantity = (int) spnr_quantity.getValue();
+        
+        String discount_string = tf_discount.getText();
+        double discount = 0.0;
+        if (!discount_string.isEmpty()) {
+            discount = Double.parseDouble(discount_string);
+        }
+        
+        return new Line(product, quantity, discount);
     }
 }
 

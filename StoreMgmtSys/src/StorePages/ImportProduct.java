@@ -216,6 +216,10 @@ public class ImportProduct extends JPanel {
         }
     }
     
+    public void reset() {
+        
+    }
+    
     @SuppressWarnings("unchecked")
     private void init_components() {
         /* MAIN IMPORT PAGE */
@@ -631,7 +635,7 @@ class ImportLinePanel extends JPanel {
             int price = Integer.parseInt(tf_irc_imp_partline_purchase_price.getText());
             double discount = Double.parseDouble(tf_irc_imp_partline_discount.getText());
 
-            return quantity * (int) (price * (1 - discount / 100));
+            return quantity * (int) (price * (1 - discount / 100.0));
         } catch (NumberFormatException e) {
             return 0;
         }

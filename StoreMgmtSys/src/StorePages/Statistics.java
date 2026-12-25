@@ -11,6 +11,10 @@ public class Statistics extends JPanel {
         init_components();
     }
     
+    public void reset() {
+        
+    }
+    
     private void init_components() {
         
     }

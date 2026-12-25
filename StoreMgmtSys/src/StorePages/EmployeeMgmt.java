@@ -152,6 +152,10 @@ public class EmployeeMgmt extends JPanel {
         String timerange = (String) this.cb_pbe_timerange.getSelectedItem();
     }
     
+    public void reset() {
+        
+    }
+    
     private void init_components() {
         // Object initialization
         

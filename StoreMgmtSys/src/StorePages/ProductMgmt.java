@@ -171,6 +171,10 @@ public class ProductMgmt extends JPanel {
         }
     }
     
+    public void reset() {
+        
+    }    
+    
     // <editor-fold defaultstate="collapsed" desc="UI component initialization">  
     @SuppressWarnings("unchecked")
     private void init_components() {

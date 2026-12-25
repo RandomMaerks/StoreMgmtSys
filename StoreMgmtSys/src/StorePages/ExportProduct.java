@@ -147,7 +147,9 @@ public class ExportProduct extends JPanel{
         view_selected_row_data();
     }
 
-    
+    public void reset() {
+        
+    }
     
     @SuppressWarnings("unchecked")
     private void init_components() {

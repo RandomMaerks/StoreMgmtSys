@@ -17,21 +17,20 @@ public class Invoice {
     private Employee employee = null;
     private Date date = new Date();
     private String status = "Unknown";
+    private double discount = 0;
     
     private ArrayList<Line> lines = new ArrayList<>();
     
     SimpleDateFormat date_format = new SimpleDateFormat("HH:mm:ss dd/MM/yyyy");
     
     // Constructor methods
-    public Invoice() {}
     public Invoice(Customer customer, Employee employee, Date date, String status) {
         this.customer = customer;
         this.employee = employee;
         this.date = date;
         this.status = status;
         
-        this.customer.invoices.add(this);
-        this.employee.invoices.add(this);
+        add_to_history();
     }
     public Invoice(Customer customer, Employee employee, String date, String status) {
         this.customer = customer;
@@ -39,8 +38,7 @@ public class Invoice {
         set_date(date);
         this.status = status;
         
-        this.customer.invoices.add(this);
-        this.employee.invoices.add(this);
+        add_to_history();
     }
     public Invoice(Customer customer, Employee employee, Date date, String status, ArrayList lines) {
         this.customer = customer;
@@ -49,8 +47,7 @@ public class Invoice {
         this.status = status;
         this.lines = lines;
         
-        this.customer.invoices.add(this);
-        this.employee.invoices.add(this);
+        add_to_history();
     }
     public Invoice(Customer customer, Employee employee, String date, String status, ArrayList lines) {
         this.customer = customer;
@@ -59,8 +56,7 @@ public class Invoice {
         this.status = status;
         this.lines = lines;
         
-        this.customer.invoices.add(this);
-        this.employee.invoices.add(this);
+        add_to_history();
     }
     
     // Getter methods
@@ -68,6 +64,7 @@ public class Invoice {
     public Employee get_employee() { return employee; }
     public String get_date() { return date_format.format(date); }
     public String get_status() { return status; }
+    public double get_discount() { return discount; }
     public String get_product_list() {
         ArrayList<String> product_list = new ArrayList<>();
         for (int i = 0; i < lines.size(); i++) {
@@ -84,7 +81,8 @@ public class Invoice {
     // Setter methods
     public void set_customer(Customer customer) { this.customer = customer; }
     public void set_employee(Employee employee) { this.employee = employee; }
-    public void set_status() { this.status = status; }
+    public void set_status(String status) { this.status = status; }
+    public void set_discount(double discount) { this.discount = discount; }
     public void set_date(Date date) { this.date = date; }
     public void set_date(String date) {
         try { 
@@ -113,11 +111,24 @@ public class Invoice {
     }
     public int get_line_count() { return lines.size(); }
     
-    public int get_total() {
+    public int get_total_presale() {
         int total = 0;
         for (Line l : lines) {
             total += l.get_total();
         }
         return total;
+    }
+    
+    public int get_total_discount() {
+        return (int)(get_total_presale() * (discount / 100.0));
+    }
+    
+    public int get_total() {
+        return (int)(get_total_presale() * (1 - discount / 100.0));
+    }
+    
+    private void add_to_history() {
+        if (this.employee != null) { this.employee.invoices.add(this); }
+        if (this.customer != null) { this.customer.invoices.add(this); }
     }
 }

@@ -37,7 +37,6 @@ public class Line {
     
     public int get_total() {
         int full_price = quantity * product.get_selling_price();
-        double discounted_price = full_price * (1 - discount / 100);
-        return (int) discounted_price;
+        return (int) (full_price * (1 - discount / 100.0));
     }
 }
