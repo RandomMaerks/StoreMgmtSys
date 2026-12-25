@@ -14,7 +14,6 @@ import javax.swing.*;
 
 public class StoreMgmtSys extends JFrame {
     protected Data data = null;
-    public static Account current_account = null;
     
     SimpleDateFormat date_format = new SimpleDateFormat("dd/MM/yyyy");
     Date current_date = new Date();
@@ -37,7 +36,7 @@ public class StoreMgmtSys extends JFrame {
         
         for (Account a : data.account_list) {
             if (a.is_correct_credentials(username, password)) {
-                this.current_account = a;
+                data.current_account = a;
                 
                 lb_login_warning.setVisible(false);
                 
@@ -73,7 +72,7 @@ public class StoreMgmtSys extends JFrame {
         );
         
         if (option == JOptionPane.YES_NO_OPTION) {
-            current_account = null;
+            data.current_account = null;
             
             setContentPane(pn_login_main);
             revalidate();
@@ -344,7 +343,7 @@ public class StoreMgmtSys extends JFrame {
         
         pn_overview = new StorePages.Overview(this.data);
         pn_store_content.add(pn_overview, "OVERVIEW");
-        pn_overview.set_callback(() -> pn_overview_btn_selling_clicked());
+        pn_overview.set_callback_on_btn_selling_clicked(() -> pn_overview_btn_selling_clicked());
         
         pn_sellingmgmt = new StorePages.SellingMgmt(this.data);
         pn_store_content.add(pn_sellingmgmt, "SELLING");
@@ -445,19 +444,12 @@ public class StoreMgmtSys extends JFrame {
         
         // Main store layout setup
         
-        GroupLayout gl_store = new GroupLayout(pn_store_main);
-        pn_store_main.setLayout(gl_store);
+        pn_store_sidebar.setPreferredSize(new Dimension(220, 0));
         
-        gl_store.setHorizontalGroup(
-            gl_store.createSequentialGroup()
-            .addComponent(pn_store_sidebar, 220, 220, 220)
-            .addComponent(pn_store_content)
-        );
-        gl_store.setVerticalGroup(
-            gl_store.createParallelGroup()
-            .addComponent(pn_store_sidebar)
-            .addComponent(pn_store_content)
-        );
+        BorderLayout bl_store = new BorderLayout(0, 0);
+        pn_store_main.setLayout(bl_store);
+        pn_store_main.add(pn_store_sidebar, BorderLayout.WEST);
+        pn_store_main.add(pn_store_content, BorderLayout.CENTER);
     }
     // </editor-fold>
     

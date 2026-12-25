@@ -173,6 +173,11 @@ public class SellingMgmt extends JPanel {
     }
     
     private void update_layout() {
+        int width = pn_all_products.getSize().width;
+        int max_card_width = 200;
+        int columns = Math.floorDiv(width, max_card_width);
+        ((GridLayout) pn_all_products.getLayout()).setColumns(columns > 2 ? columns : 2);
+        
         if (getWidth() > 800) {
             pn_invoice.setPreferredSize(new Dimension(400, 0));
             
@@ -240,45 +245,11 @@ public class SellingMgmt extends JPanel {
             JOptionPane.QUESTION_MESSAGE
         );
         
+        if (input == null) return;
         if (input.isEmpty()) { input = "" + get_invoice_amount_total(); }
         
         try {
             int amount_paid = Integer.parseInt(input);
-            
-            ArrayList<Line> all_lines = new ArrayList<>();
-            for (LinePanel pn : alpn_all_lines) {
-                all_lines.add(pn.get_line());
-                pn.reduce_product_quantity();
-            }
-            
-            Customer customer = null;
-            if (cb_customers.getSelectedIndex() != 0) {
-                customer = (Customer) cb_customers.getSelectedItem();
-            }
-            
-            Employee employee = null;
-            for (Employee e : data.employee_list) {
-                if (e.get_account() == StoreMgmtSys.current_account) {
-                    employee = e;
-                    break;
-                }
-            }
-            
-            Date date = new Date();
-            
-            String status = "Thành công";
-            
-            Invoice invoice = new Invoice(
-                customer,
-                employee,
-                date,
-                status,
-                all_lines
-            );
-            
-            
-            clear_invoice();
-            update_product_list();
         } catch (NumberFormatException e) {
             JOptionPane.showMessageDialog(
                 this,
@@ -286,11 +257,47 @@ public class SellingMgmt extends JPanel {
                 "Lỗi thanh toán",
                 JOptionPane.ERROR_MESSAGE
             );
-        }   
+            return;
+        }
+        
+        ArrayList<Line> all_lines = new ArrayList<>();
+        for (LinePanel pn : alpn_all_lines) {
+            all_lines.add(pn.get_line());
+            pn.reduce_product_quantity();
+        }
+            
+        Customer customer = null;
+        if (cb_customers.getSelectedIndex() != 0) {
+            customer = (Customer) cb_customers.getSelectedItem();
+        }
+            
+        Employee employee = null;
+        for (Employee e : data.employee_list) {
+            if (e.get_account() == data.current_account) {
+                employee = e;
+                break;
+            }
+        }
+            
+        Date date = new Date();
+            
+        String status = "Thành công";
+            
+        Invoice invoice = new Invoice(customer, employee, date, status, all_lines);
+            
+        clear_invoice();
+        update_product_list();
+        
+        JOptionPane.showMessageDialog(
+            this,
+            "Thanh toán thành công!",
+            "Thành công",
+            JOptionPane.INFORMATION_MESSAGE
+        );
     }
     
     public void reset() {
-        
+        update_product_list();
     }
     
     private void init_components() {
@@ -545,7 +552,6 @@ class ProductPanel extends JPanel {
         gl_main.setVerticalGroup(
             gl_main.createSequentialGroup()
             .addComponent(ta_product_name)
-            .addGap(5, 5, 5)
             .addComponent(lb_selling_price)
             .addComponent(lb_quantity)
         );

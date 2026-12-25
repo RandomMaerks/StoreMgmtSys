@@ -197,7 +197,9 @@ public class VendorMgmt extends JPanel {
     }
     
     public void reset() {
-        
+        activate_text_field(false);
+        view_selected_row_data();
+        view_table();
     }
     
     // <editor-fold defaultstate="collapsed" desc="UI component initialization">  

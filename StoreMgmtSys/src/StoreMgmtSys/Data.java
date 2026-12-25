@@ -16,6 +16,8 @@ import java.util.Date;
 public class Data {
     public String store_name;
     
+    public Account current_account = null;
+    
     SimpleDateFormat date_format = new SimpleDateFormat("dd/MM/yyyy");
     public Date current_date = new Date();
     

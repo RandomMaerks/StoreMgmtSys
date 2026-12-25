@@ -39,4 +39,9 @@ public class Line {
         int full_price = quantity * product.get_selling_price();
         return (int) (full_price * (1 - discount / 100.0));
     }
+    
+    public int get_total_purchased() {
+        int full_price = quantity * product.get_purchase_price();
+        return full_price;
+    }
 }

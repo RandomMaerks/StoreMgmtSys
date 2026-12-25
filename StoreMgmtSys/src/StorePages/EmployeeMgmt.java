@@ -153,7 +153,9 @@ public class EmployeeMgmt extends JPanel {
     }
     
     public void reset() {
-        
+        activate_text_field(false);
+        view_table();
+        view_selected_row_data();
     }
     
     private void init_components() {

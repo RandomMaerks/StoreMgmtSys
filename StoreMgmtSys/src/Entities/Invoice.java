@@ -111,6 +111,14 @@ public class Invoice {
     }
     public int get_line_count() { return lines.size(); }
     
+    public int get_total_purchased() {
+        int total = 0;
+        for (Line l : lines) {
+            total += l.get_total_purchased();
+        }
+        return total;
+    }
+    
     public int get_total_presale() {
         int total = 0;
         for (Line l : lines) {
@@ -125,6 +133,10 @@ public class Invoice {
     
     public int get_total() {
         return (int)(get_total_presale() * (1 - discount / 100.0));
+    }
+    
+    public int get_total_grossprofit() {
+        return get_total() - get_total_purchased();
     }
     
     private void add_to_history() {

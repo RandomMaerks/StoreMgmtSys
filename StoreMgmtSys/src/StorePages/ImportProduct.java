@@ -217,7 +217,9 @@ public class ImportProduct extends JPanel {
     }
     
     public void reset() {
-        
+        cl_main.show(this, "OVERVIEW");
+        view_table();
+        activate_import_action_buttons(true);
     }
     
     @SuppressWarnings("unchecked")

@@ -197,7 +197,10 @@ public class CustomerMgmt extends JPanel {
     }
     
     public void reset() {
-        
+        cl_main.show(this, "OVERVIEW");
+        activate_text_field(false);
+        view_table();
+        view_selected_row_data();
     }
     
     // <editor-fold defaultstate="collapsed" desc="UI component initialization">  
