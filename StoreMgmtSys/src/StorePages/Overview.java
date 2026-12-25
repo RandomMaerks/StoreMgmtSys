@@ -11,6 +11,8 @@ import java.awt.Color;
 import javax.swing.*;
 
 import java.awt.event.*;
+import java.text.SimpleDateFormat;
+import java.time.LocalDate;
 
 public class Overview extends JPanel {
     protected Data data = null;
@@ -27,10 +29,10 @@ public class Overview extends JPanel {
         btn_selling.addActionListener(e -> callback.run());
     }
     
-    public void set_date() { lb_date.setText("Hôm nay, " + data.get_date()); }
+    public void set_date() { lb_date.setText("Hôm nay, " + data.get_date_string()); }
     
-    public void set_revenue_total(int amount) { pn_revenue_total.set_data(amount + "đ"); }
-    public void set_profit_total(int amount) { pn_profit_total.set_data(amount + "đ"); }
+    public void set_revenue_total(int amount) { pn_revenue_total.set_data(Theme.parse_currency(amount)); }
+    public void set_profit_total(int amount) { pn_profit_total.set_data(Theme.parse_currency(amount)); }
     public void set_invoice_total(int amount) { pn_invoice_total.set_data(amount + ""); }
     public void set_prod_runninglow(int amount) { pn_prod_runninglow.set_data(amount + ""); }
     public void set_prod_nearexpiry(int amount) { pn_prod_nearexpiry.set_data(amount + ""); }
@@ -42,8 +44,15 @@ public class Overview extends JPanel {
         int prod_runninglow = 0;
         int prod_nearexpiry = 0;
         
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+        
+        LocalDate today_date = LocalDate.now();
+        
         for (Invoice i : data.invoice_list) {
-            if (i.get_date() == data.get_date()) {
+            LocalDate invoice_date = LocalDate.parse(sdf.format(i.get_date()));
+            boolean is_today_or_after = !invoice_date.isBefore(today_date);
+            
+            if (is_today_or_after) {
                 revenue_total += i.get_total();
                 profit_total += i.get_total_grossprofit();
                 invoice_total++;
@@ -55,9 +64,7 @@ public class Overview extends JPanel {
         set_invoice_total(invoice_total);
         
         for (Product p : data.product_list) {
-            if (p.get_quantity() < 5) {
-                prod_runninglow++;
-            }
+            if (p.running_low()) { prod_runninglow++; }
         }
         
         set_prod_runninglow(prod_runninglow);

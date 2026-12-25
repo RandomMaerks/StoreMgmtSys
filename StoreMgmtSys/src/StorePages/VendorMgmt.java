@@ -181,7 +181,7 @@ public class VendorMgmt extends JPanel {
         for (Import i : v.imports) {
             model.addRow(new Object[] {
                 i.get_id(),
-                i.get_date(),
+                i.get_date_string(),
                 Theme.parse_currency(i.get_amount_total()),
                 Theme.parse_currency(i.get_amount_paid()),
                 Theme.parse_currency(i.get_amount_debt())

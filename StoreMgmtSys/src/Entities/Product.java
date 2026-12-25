@@ -15,30 +15,29 @@ public class Product {
     private int purchase_price = 0;
     private int quantity = 0;
     private String status = "";
-    
-    private static ArrayList<Product> all_products = new ArrayList<>();
+    private String unit = "";
+    private int minimum_quantity = 5;
     
     // Constructor methods
     public Product() {}
-    public Product(
-            String id,
-            String barcode,
-            String name,
-            int selling_price, 
-            int purchase_price, 
-            int quantity,
-            String status
+    public Product(String id, String barcode, String name, int selling_price,
+        int purchase_price, int quantity, String status
+    ) {
+        this(id, barcode, name, "cái", selling_price, purchase_price, quantity, status);
+    }
+    public Product(String id, String barcode, String name, String unit,
+        int selling_price, int purchase_price, int quantity, String status
     ) {
         this.id = id;
         this.name = name;
         this.barcode = barcode;
+        this.unit = unit;
         set_selling_price(selling_price);
         set_purchase_price(purchase_price);
         set_quantity(quantity);
         this.status = status;
-        
-        Product.all_products.add(this);
     }
+    
     
     // Setter methods
     public void set_id(String id) { this.id = id; }
@@ -76,8 +75,11 @@ public class Product {
     public int get_quantity() { return this.quantity; }
     @Override public String toString() { return name; }
     
-    public static Product get_product(String id) {
-        for (Product p : all_products) {
+    public boolean running_low() { return quantity <= minimum_quantity; }
+    public boolean out_of_stock() { return quantity <= 0; }
+    
+    public static Product get_product(ArrayList<Product> list, String id) {
+        for (Product p : list) {
             if (p.id.equals(id)) return p;
         }
         return null;

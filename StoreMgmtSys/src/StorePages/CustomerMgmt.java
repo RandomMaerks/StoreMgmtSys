@@ -182,7 +182,7 @@ public class CustomerMgmt extends JPanel {
         for (Invoice i : c.invoices) {
             model.addRow(new Object[] {
                 n++,
-                i.get_date(),
+                i.get_date_string(),
                 i.get_product_list(),
                 Theme.parse_currency(i.get_total()),
             });

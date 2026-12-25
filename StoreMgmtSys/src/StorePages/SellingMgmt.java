@@ -159,17 +159,41 @@ public class SellingMgmt extends JPanel {
     }
     
     private void update_product_list() {
-        pn_all_products.removeAll();
-        alpn_all_products.clear();
-        
-        for (Product p : data.product_list) {
-            ProductPanel pn_partprod = new ProductPanel(this, p);
-            pn_all_products.add(pn_partprod);
-            alpn_all_products.add(pn_partprod);
+        String search_query = tf_search.getText().toLowerCase();
+        if (search_query.isEmpty()) {
+            pn_all_products.removeAll();
+            alpn_all_products.clear();
+
+            for (Product p : data.product_list) {
+                ProductPanel pn_partprod = new ProductPanel(this, p);
+                pn_all_products.add(pn_partprod);
+                alpn_all_products.add(pn_partprod);
+            }
+
+            pn_all_products.revalidate();
+            pn_all_products.repaint();
+        } else {
+            pn_all_products.removeAll();
+            alpn_all_products.clear();
+
+            for (Product p : data.product_list) {
+                String product_name = p.get_name().toLowerCase();
+                String product_barcode = ((String)p.get_barcode()).toLowerCase();
+                String product_id = ((String)p.get_id()).toLowerCase();
+                if (
+                    product_name.contains(search_query) 
+                    || product_barcode.contains(search_query)
+                    || product_id.contains(search_query)
+                    ) {
+                    ProductPanel pn_partprod = new ProductPanel(this, p);
+                    pn_all_products.add(pn_partprod);
+                    alpn_all_products.add(pn_partprod);
+                }
+            }
+
+            pn_all_products.revalidate();
+            pn_all_products.repaint();
         }
-        
-        pn_all_products.revalidate();
-        pn_all_products.repaint();
     }
     
     private void update_layout() {
@@ -284,6 +308,9 @@ public class SellingMgmt extends JPanel {
         String status = "Thành công";
             
         Invoice invoice = new Invoice(customer, employee, date, status, all_lines);
+        data.invoice_list.add(invoice);
+        
+        cb_customers.setSelectedIndex(0);
             
         clear_invoice();
         update_product_list();
@@ -312,6 +339,11 @@ public class SellingMgmt extends JPanel {
         
         tf_search = new JTextField();
         TextPrompt tp_search = new TextPrompt("Quét mã vạch hoặc gõ tên / mã sản phẩm", tf_search);
+        tf_search.getDocument().addDocumentListener(new DocumentListener() {
+            @Override public void insertUpdate(DocumentEvent event) { update_product_list(); }
+            @Override public void removeUpdate(DocumentEvent event) { update_product_list(); }
+            @Override public void changedUpdate(DocumentEvent event) { update_product_list(); }
+        });
         
         pn_all_products = new ProductGrid();
         
@@ -349,12 +381,11 @@ public class SellingMgmt extends JPanel {
         lb_discount = new JLabel("Giảm cả đơn (%)");
         
         tf_discount = new JTextField();
-        DocumentListener listener = new DocumentListener() {
+        tf_discount.getDocument().addDocumentListener(new DocumentListener() {
             @Override public void insertUpdate(DocumentEvent event) { update_line_amount_total(); }
             @Override public void removeUpdate(DocumentEvent event) { update_line_amount_total(); }
             @Override public void changedUpdate(DocumentEvent event) { update_line_amount_total(); }
-        };
-        tf_discount.getDocument().addDocumentListener(listener);
+        });
         
         lb_display_temp = new JLabel("Tính tạm");
         
@@ -519,8 +550,6 @@ class ProductPanel extends JPanel {
         this.main = main;
         this.product = product;
         
-        setBackground(Color.WHITE);
-        
         ta_product_name = new JTextArea(product.get_name());
         ta_product_name.setFont(Theme.FNT_SUBTITLE);
         ta_product_name.setWrapStyleWord(true);
@@ -575,10 +604,27 @@ class ProductPanel extends JPanel {
             }
         };
         
-        addMouseListener(card_listener);
-        ta_product_name.addMouseListener(card_listener);
-        lb_selling_price.addMouseListener(card_listener);
-        lb_quantity.addMouseListener(card_listener);
+        if (product.out_of_stock()){
+            setBackground(Color.LIGHT_GRAY);
+            
+            lb_quantity.setForeground(Theme.NEGATIVE);
+        } else if (product.running_low()) {
+            setBackground(Color.WHITE);
+            
+            addMouseListener(card_listener);
+            ta_product_name.addMouseListener(card_listener);
+            lb_selling_price.addMouseListener(card_listener);
+            lb_quantity.addMouseListener(card_listener);
+            
+            lb_quantity.setForeground(Theme.NEUTRAL);
+        } else {
+            setBackground(Color.WHITE);
+            
+            addMouseListener(card_listener);
+            ta_product_name.addMouseListener(card_listener);
+            lb_selling_price.addMouseListener(card_listener);
+            lb_quantity.addMouseListener(card_listener);
+        }
     }
     
     private void product_clicked() {

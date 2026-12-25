@@ -32,5 +32,9 @@ public class Data {
         
     public Data() {}
     
-    public String get_date() { return date_format.format(current_date); }
+    public String get_date_string() {
+        if (current_date == null) return "";
+        return date_format.format(current_date);
+    }
+    public Date get_date() { return current_date; }
 }

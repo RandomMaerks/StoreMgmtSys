@@ -15,7 +15,7 @@ import java.util.ArrayList;
 public class Invoice {    
     private Customer customer = null;
     private Employee employee = null;
-    private Date date = new Date();
+    private Date date = null;
     private String status = "Unknown";
     private double discount = 0;
     
@@ -62,7 +62,11 @@ public class Invoice {
     // Getter methods
     public Customer get_customer() { return customer; }
     public Employee get_employee() { return employee; }
-    public String get_date() { return date_format.format(date); }
+    public String get_date_string() {
+        if (date == null) return "";
+        return date_format.format(date); 
+    }
+    public Date get_date() { return date; }
     public String get_status() { return status; }
     public double get_discount() { return discount; }
     public String get_product_list() {

@@ -80,70 +80,70 @@ public class MainClass {
         d.invoice_list.add(new Invoice(
             d.customer_list.get(0), d.employee_list.get(1), "19:02:10 17/12/2026", "Thành công",
             new ArrayList<>(Arrays.asList(
-                new Line(Product.get_product("0018"), 2),
-                new Line(Product.get_product("0023"), 1),
-                new Line(Product.get_product("0024"), 1)
+                new Line(Product.get_product(d.product_list, "0018"), 2),
+                new Line(Product.get_product(d.product_list, "0023"), 1),
+                new Line(Product.get_product(d.product_list, "0024"), 1)
             ))
         ));
         d.invoice_list.add(new Invoice(
             d.customer_list.get(3), d.employee_list.get(1), "14:42:54 16/12/2026", "Thành công",
             new ArrayList<>(Arrays.asList(
-                new Line(Product.get_product("0002"), 1),
-                new Line(Product.get_product("0010"), 1),
-                new Line(Product.get_product("0022"), 3),
-                new Line(Product.get_product("0014"), 2),
-                new Line(Product.get_product("0036"), 1)
+                new Line(Product.get_product(d.product_list, "0002"), 1),
+                new Line(Product.get_product(d.product_list, "0010"), 1),
+                new Line(Product.get_product(d.product_list, "0022"), 3),
+                new Line(Product.get_product(d.product_list, "0014"), 2),
+                new Line(Product.get_product(d.product_list, "0036"), 1)
             ))
         ));
         d.invoice_list.add(new Invoice(
             d.customer_list.get(5), d.employee_list.get(1), "13:23:59 16/12/2026", "Thành công",
             new ArrayList<>(Arrays.asList(
-                new Line(Product.get_product("0005"), 2),
-                new Line(Product.get_product("0012"), 1),
-                new Line(Product.get_product("0013"), 1),
-                new Line(Product.get_product("0019"), 1)
+                new Line(Product.get_product(d.product_list, "0005"), 2),
+                new Line(Product.get_product(d.product_list, "0012"), 1),
+                new Line(Product.get_product(d.product_list, "0013"), 1),
+                new Line(Product.get_product(d.product_list, "0019"), 1)
             ))
         ));
         d.invoice_list.add(new Invoice(
             d.customer_list.get(2), d.employee_list.get(1), "09:16:23 16/12/2026", "Thành công",
             new ArrayList<>(Arrays.asList(
-                new Line(Product.get_product("0002"), 1),
-                new Line(Product.get_product("0004"), 1),
-                new Line(Product.get_product("0007"), 3),
-                new Line(Product.get_product("0014"), 2),
-                new Line(Product.get_product("0016"), 2),
-                new Line(Product.get_product("0018"), 2),
-                new Line(Product.get_product("0023"), 2),
-                new Line(Product.get_product("0029"), 1)
+                new Line(Product.get_product(d.product_list, "0002"), 1),
+                new Line(Product.get_product(d.product_list, "0004"), 1),
+                new Line(Product.get_product(d.product_list, "0007"), 3),
+                new Line(Product.get_product(d.product_list, "0014"), 2),
+                new Line(Product.get_product(d.product_list, "0016"), 2),
+                new Line(Product.get_product(d.product_list, "0018"), 2),
+                new Line(Product.get_product(d.product_list, "0023"), 2),
+                new Line(Product.get_product(d.product_list, "0029"), 1)
             ))
         ));
         d.invoice_list.add(new Invoice(
             d.customer_list.get(1), d.employee_list.get(1), "09:12:44 16/12/2026", "Thành công",
             new ArrayList<>(Arrays.asList(
-                new Line(Product.get_product("0028"), 1),
-                new Line(Product.get_product("0010"), 1)
+                new Line(Product.get_product(d.product_list, "0028"), 1),
+                new Line(Product.get_product(d.product_list, "0010"), 1)
             ))
         ));
         d.invoice_list.add(new Invoice(
             d.customer_list.get(4), d.employee_list.get(1), "08:56:23 16/12/2026", "Thành công",
             new ArrayList<>(Arrays.asList(
-                new Line(Product.get_product("0018"), 5),
-                new Line(Product.get_product("0030"), 1)
+                new Line(Product.get_product(d.product_list, "0018"), 5),
+                new Line(Product.get_product(d.product_list, "0030"), 1)
             ))
         ));
         d.invoice_list.add(new Invoice(
             d.customer_list.get(3), d.employee_list.get(1), "08:45:01 16/12/2026", "Thành công",
             new ArrayList<>(Arrays.asList(
-                new Line(Product.get_product("0001"), 1),
-                new Line(Product.get_product("0032"), 1),
-                new Line(Product.get_product("0012"), 3),
-                new Line(Product.get_product("0015"), 2),
-                new Line(Product.get_product("0018"), 5),
-                new Line(Product.get_product("0013"), 1),
-                new Line(Product.get_product("0005"), 1),
-                new Line(Product.get_product("0023"), 1),
-                new Line(Product.get_product("0007"), 1),
-                new Line(Product.get_product("0009"), 2)                
+                new Line(Product.get_product(d.product_list, "0001"), 1),
+                new Line(Product.get_product(d.product_list, "0032"), 1),
+                new Line(Product.get_product(d.product_list, "0012"), 3),
+                new Line(Product.get_product(d.product_list, "0015"), 2),
+                new Line(Product.get_product(d.product_list, "0018"), 5),
+                new Line(Product.get_product(d.product_list, "0013"), 1),
+                new Line(Product.get_product(d.product_list, "0005"), 1),
+                new Line(Product.get_product(d.product_list, "0023"), 1),
+                new Line(Product.get_product(d.product_list, "0007"), 1),
+                new Line(Product.get_product(d.product_list, "0009"), 2)                
             ))
         ));
         
@@ -154,26 +154,26 @@ public class MainClass {
         d.import_list.add(new Import(
             "26/03/2026", d.vendor_list.get(0),
             new ArrayList<>(Arrays.asList(
-                new ImportLine(Product.get_product("0011"), 40),
-                new ImportLine(Product.get_product("0014"), 100, 2),
-                new ImportLine(Product.get_product("0013"), 30)
+                new ImportLine(Product.get_product(d.product_list, "0011"), 40),
+                new ImportLine(Product.get_product(d.product_list, "0014"), 100, 2),
+                new ImportLine(Product.get_product(d.product_list, "0013"), 30)
             ))
         ));
         d.import_list.get(0).set_amount_paid(1481000);
         d.import_list.add(new Import(
             "18/12/2026", d.vendor_list.get(1),
             new ArrayList<>(Arrays.asList(
-                new ImportLine(Product.get_product("0016"), 150),
-                new ImportLine(Product.get_product("0019"), 60),
-                new ImportLine(Product.get_product("0020"), 60)
+                new ImportLine(Product.get_product(d.product_list, "0016"), 150),
+                new ImportLine(Product.get_product(d.product_list, "0019"), 60),
+                new ImportLine(Product.get_product(d.product_list, "0020"), 60)
             ))
         ));
         d.import_list.get(1).set_amount_paid(1000000);
         d.import_list.add(new Import(
             "17/09/2026", d.vendor_list.get(2),
             new ArrayList<>(Arrays.asList(
-                new ImportLine(Product.get_product("0021"), 20),
-                new ImportLine(Product.get_product("0025"), 12)
+                new ImportLine(Product.get_product(d.product_list, "0021"), 20),
+                new ImportLine(Product.get_product(d.product_list, "0025"), 12)
             ))
         ));
     }

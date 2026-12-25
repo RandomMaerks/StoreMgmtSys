@@ -69,7 +69,7 @@ public class Import {
     
     // Getter methods
     public String get_id() { return id; }
-    public String get_date() { 
+    public String get_date_string() { 
         if (date == null) return "";
         return date_format.format(date);
     }

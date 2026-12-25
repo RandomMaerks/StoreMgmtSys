@@ -39,7 +39,7 @@ public class ImportProduct extends JPanel {
         for (Import i : data.import_list) {
             model.addRow(new Object[] {
                 i.get_id(),
-                i.get_date(),
+                i.get_date_string(),
                 i.get_vendor().get_name(),
                 Theme.parse_currency(i.get_amount_total()),
                 Theme.parse_currency(i.get_amount_paid()),
@@ -156,6 +156,7 @@ public class ImportProduct extends JPanel {
         for (ImportLinePanel pn : alpn_irc_imp_lines) {
             try {
                 import_lines.add(pn.get_import_line());
+                pn.increase_product_quantity();
             } catch (Exception e) {
                 lb_irc_warning.setText("Vui lòng chọn sản phẩm.");
                 lb_irc_warning.setVisible(true);
@@ -192,6 +193,7 @@ public class ImportProduct extends JPanel {
     }
     
     public void update_import_amount_total() {
+        tf_irc_payment_amount.setText("" + get_import_amount_total());
         lb_irc_import_total.setText("Tổng thanh toán: " + Theme.parse_currency(get_import_amount_total()));
     }
     
@@ -332,7 +334,7 @@ public class ImportProduct extends JPanel {
         
         lb_irc_imp_date = new JLabel("Ngày nhập");
         
-        tf_irc_imp_date = new JTextField(data.get_date());
+        tf_irc_imp_date = new JTextField(data.get_date_string());
         tf_irc_imp_date.setEditable(false);
         
         btn_irc_imp_date = new JButton("Chọn ngày...");
@@ -661,5 +663,11 @@ class ImportLinePanel extends JPanel {
             Integer.parseInt(tf_irc_imp_partline_quantity.getText()),
             Double.parseDouble(tf_irc_imp_partline_discount.getText())
         );
+    }
+    
+    public void increase_product_quantity() {
+        Product p = (Product) cb_irc_imp_partline_product.getSelectedItem();
+        int line_quantity = Integer.parseInt(tf_irc_imp_partline_quantity.getText());
+        p.set_quantity(p.get_quantity() + line_quantity);
     }
 }
