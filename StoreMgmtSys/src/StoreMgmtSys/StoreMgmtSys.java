@@ -81,7 +81,7 @@ public class StoreMgmtSys extends JFrame {
         lb_store_accname.setText(acc.get_name());
         lb_store_accrole.setText(acc.get_role());
                 
-        lb_store_title.setText(data.store_name);
+        lb_store_title.setText(data.config.get_store_name());
                 
         setContentPane(pn_store_main);
         revalidate();

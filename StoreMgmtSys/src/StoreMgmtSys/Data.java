@@ -15,7 +15,7 @@ import java.util.ArrayList;
 import java.util.Date;
 
 public class Data {
-    public String store_name;
+    public Configuration config = null;
     
     public AccountManager acc_mgr = null;
     
@@ -30,6 +30,7 @@ public class Data {
     public ArrayList<Import> import_list = new ArrayList<>();
     public ArrayList<Export> export_list = new ArrayList<>();
     public ArrayList<Vendor> vendor_list = new ArrayList<>();
+    public ArrayList<Configuration> config_list = new ArrayList<>();
         
     public Data() {}
     

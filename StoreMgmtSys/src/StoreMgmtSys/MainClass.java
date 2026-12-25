@@ -23,7 +23,9 @@ public class MainClass {
     }
     
     private static void setup_data() {
-        d.store_name = "Tạp hoá";
+        d.config = new Configuration();
+        
+        d.config.set_store_name("Tạp hoá");
         
         d.account_list.add(new Account("admin", "admin123", "Chủ tiệm", 3));
         d.account_list.add(new Account("thungan", "12345678", "Nguyễn Thu Ngân", 2));
