@@ -11,7 +11,7 @@ public class Import {
     
     private String id = "";
     private Vendor vendor = null;
-    private Date date = null;
+    private Date date = new Date();
     private int amount_paid = 0;
     private String note = "";
     
@@ -61,7 +61,7 @@ public class Import {
         try { 
             this.date = date_format.parse(date);
         } catch (ParseException e) {
-            this.date = null;
+            this.date = new Date();
         }
     }
     public void set_amount_paid(int paid) { this.amount_paid = paid; }
@@ -73,6 +73,7 @@ public class Import {
         if (date == null) return "";
         return date_format.format(date);
     }
+    public Date get_date() { return date; }
     public Vendor get_vendor() { return vendor; }
     public int get_amount_paid() { return amount_paid; }
     public String get_status() {

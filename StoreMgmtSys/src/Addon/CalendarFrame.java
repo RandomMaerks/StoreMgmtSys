@@ -14,6 +14,7 @@ import java.beans.PropertyChangeEvent;
 import java.text.DateFormatSymbols;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.Iterator;
 import java.util.Locale;
@@ -21,12 +22,12 @@ import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import javax.swing.text.JTextComponent;
 
-public class Calendar extends JFrame {
+public class CalendarFrame extends JFrame {
     private CalendarPanel calendar;
     
     SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
 
-    public Calendar(JTextComponent target) {
+    public CalendarFrame(JTextComponent target) {
         // Window initialization
         
         setTitle("Chọn ngày...");
@@ -95,7 +96,7 @@ public class Calendar extends JFrame {
  */
 
 class CalendarPanel extends JPanel implements PropertyChangeListener {
-    private java.util.Calendar calendar;
+    private Calendar calendar;
     private JPanel pn_month_year;
     private DayChooser pn_day_chooser;
     private MonthChooser pn_month_chooser;
@@ -104,7 +105,7 @@ class CalendarPanel extends JPanel implements PropertyChangeListener {
     
     public CalendarPanel() {        
         this.locale = Locale.getDefault();
-        calendar = java.util.Calendar.getInstance(this.locale);
+        calendar = Calendar.getInstance(this.locale);
                 
         pn_day_chooser = new DayChooser();
         pn_day_chooser.addPropertyChangeListener(this);
@@ -136,9 +137,9 @@ class CalendarPanel extends JPanel implements PropertyChangeListener {
     public void set_date(Date date) {
         Date old_date = calendar.getTime();
         calendar.setTime(date);
-        int year = calendar.get(java.util.Calendar.YEAR);
-        int month = calendar.get(java.util.Calendar.MONTH);
-        int day = calendar.get(java.util.Calendar.DAY_OF_MONTH);
+        int year = calendar.get(Calendar.YEAR);
+        int month = calendar.get(Calendar.MONTH);
+        int day = calendar.get(Calendar.DAY_OF_MONTH);
         
         spnr_year_chooser.set_year(year);
         pn_month_chooser.set_month(month);
@@ -151,16 +152,16 @@ class CalendarPanel extends JPanel implements PropertyChangeListener {
     @Override
     public void propertyChange(PropertyChangeEvent event) {
         if (calendar != null) {
-            java.util.Calendar c = (java.util.Calendar) calendar.clone();
+            Calendar c = (Calendar) calendar.clone();
             
             if (event.getPropertyName().equals("day")) {
-                c.set(java.util.Calendar.DAY_OF_MONTH, ((Integer) event.getNewValue()).intValue());
+                c.set(Calendar.DAY_OF_MONTH, ((Integer) event.getNewValue()).intValue());
                 set_calendar(c, false);
             } else if (event.getPropertyName().equals("month")) {
-                c.set(java.util.Calendar.MONTH, ((Integer) event.getNewValue()).intValue());
+                c.set(Calendar.MONTH, ((Integer) event.getNewValue()).intValue());
                 set_calendar(c, false);
             } else if (event.getPropertyName().equals("year")) {
-                c.set(java.util.Calendar.YEAR, ((Integer) event.getNewValue()).intValue());
+                c.set(Calendar.YEAR, ((Integer) event.getNewValue()).intValue());
                 set_calendar(c, false);
             } else if (event.getPropertyName().equals("date")) {
                 c.setTime((Date) event.getNewValue());
@@ -169,15 +170,15 @@ class CalendarPanel extends JPanel implements PropertyChangeListener {
         }
     }
     
-    public void set_calendar(java.util.Calendar c, boolean update) {
+    public void set_calendar(Calendar c, boolean update) {
         if (c == null) { set_date(null); }
-        java.util.Calendar old_calendar = calendar;
+        Calendar old_calendar = calendar;
         calendar = c;
         
         if (update) {
-            spnr_year_chooser.set_year(c.get(java.util.Calendar.YEAR));
-            pn_month_chooser.set_month(c.get(java.util.Calendar.MONTH));
-            pn_day_chooser.set_day(c.get(java.util.Calendar.DATE));
+            spnr_year_chooser.set_year(c.get(Calendar.YEAR));
+            pn_month_chooser.set_month(c.get(Calendar.MONTH));
+            pn_day_chooser.set_day(c.get(Calendar.DATE));
         }
         
         firePropertyChange("calendar", old_calendar, calendar);
@@ -192,13 +193,13 @@ class YearChooser extends JSpinner implements ChangeListener, ActionListener {
     
     public YearChooser() {
         super();
-        java.util.Calendar calendar = java.util.Calendar.getInstance();
+        Calendar calendar = Calendar.getInstance();
         day_chooser = null;
         setModel(
             new SpinnerNumberModel(
-                (int) calendar.get(java.util.Calendar.YEAR),
-                (int) calendar.getMinimum(java.util.Calendar.YEAR),
-                (int) calendar.getMaximum(java.util.Calendar.YEAR),
+                (int) calendar.get(Calendar.YEAR),
+                (int) calendar.getMinimum(Calendar.YEAR),
+                (int) calendar.getMaximum(Calendar.YEAR),
                 1
             )
         );
@@ -270,7 +271,7 @@ class MonthChooser extends JPanel implements ItemListener, ChangeListener {
         setLayout(new BorderLayout());
         add(spnr_months, BorderLayout.WEST);
         
-        set_month(java.util.Calendar.getInstance().get(java.util.Calendar.MONTH), true);
+        set_month(Calendar.getInstance().get(Calendar.MONTH), true);
     }
     
     public void init_names() {
@@ -367,8 +368,8 @@ class DayChooser extends JPanel implements ActionListener, KeyListener {
     protected JPanel pn_days;
     protected int day;
     protected String[] day_names;
-    protected java.util.Calendar calendar;
-    protected java.util.Calendar today;
+    protected Calendar calendar;
+    protected Calendar today;
     protected Locale locale;
     //protected ArrayList date_evaluators;
     protected Color CLR_SUNDAY;
@@ -384,8 +385,8 @@ class DayChooser extends JPanel implements ActionListener, KeyListener {
         locale = Locale.getDefault();
         btn_days = new JButton[49];
         btn_selected_day = null;
-        calendar = java.util.Calendar.getInstance(locale);
-        today = (java.util.Calendar) calendar.clone();
+        calendar = Calendar.getInstance(locale);
+        today = (Calendar) calendar.clone();
         
         pn_days = new JPanel();
         pn_days.setLayout(new GridLayout(7, 7));
@@ -437,7 +438,7 @@ class DayChooser extends JPanel implements ActionListener, KeyListener {
         
         init();
         
-        set_day(java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_MONTH));
+        set_day(Calendar.getInstance().get(Calendar.DAY_OF_MONTH));
         
         setLayout(new BorderLayout());
         add(pn_days, BorderLayout.CENTER);
@@ -447,7 +448,7 @@ class DayChooser extends JPanel implements ActionListener, KeyListener {
     protected void init() {
         CLR_SELECTED = new Color(160, 160, 160);
         Date date = calendar.getTime();
-        calendar = java.util.Calendar.getInstance(locale);
+        calendar = Calendar.getInstance(locale);
         calendar.setTime(date);
         
         draw_day_names();
@@ -482,16 +483,16 @@ class DayChooser extends JPanel implements ActionListener, KeyListener {
     }
     
     protected void draw_days() {
-        java.util.Calendar temp_calendar = (java.util.Calendar) calendar.clone();
-        temp_calendar.set(java.util.Calendar.HOUR_OF_DAY, 0);
-        temp_calendar.set(java.util.Calendar.MINUTE, 0);
-        temp_calendar.set(java.util.Calendar.SECOND, 0);
-        temp_calendar.set(java.util.Calendar.MILLISECOND, 0);
+        Calendar temp_calendar = (Calendar) calendar.clone();
+        temp_calendar.set(Calendar.HOUR_OF_DAY, 0);
+        temp_calendar.set(Calendar.MINUTE, 0);
+        temp_calendar.set(Calendar.SECOND, 0);
+        temp_calendar.set(Calendar.MILLISECOND, 0);
         
         int first_day_of_week = temp_calendar.getFirstDayOfWeek();
-        temp_calendar.set(java.util.Calendar.DAY_OF_MONTH, 1);
+        temp_calendar.set(Calendar.DAY_OF_MONTH, 1);
         
-        int first_day = temp_calendar.get(java.util.Calendar.DAY_OF_WEEK) - first_day_of_week;
+        int first_day = temp_calendar.get(Calendar.DAY_OF_WEEK) - first_day_of_week;
         
         if (first_day < 0) { first_day += 7; }
         
@@ -501,10 +502,10 @@ class DayChooser extends JPanel implements ActionListener, KeyListener {
             btn_days[i + 7].setText("");
         }
         
-        temp_calendar.add(java.util.Calendar.MONTH, 1);
+        temp_calendar.add(Calendar.MONTH, 1);
         
         Date first_day_in_next_month = temp_calendar.getTime();
-        temp_calendar.add(java.util.Calendar.MONTH, -1);
+        temp_calendar.add(Calendar.MONTH, -1);
         
         Date day = temp_calendar.getTime();
         int n = 0;
@@ -515,8 +516,8 @@ class DayChooser extends JPanel implements ActionListener, KeyListener {
             btn_days[i + n + 7].setVisible(true);
             
             if (
-                (temp_calendar.get(java.util.Calendar.DAY_OF_YEAR) == today.get(java.util.Calendar.DAY_OF_YEAR))
-                && (temp_calendar.get(java.util.Calendar.YEAR) == today.get(java.util.Calendar.YEAR))
+                (temp_calendar.get(Calendar.DAY_OF_YEAR) == today.get(Calendar.DAY_OF_YEAR))
+                && (temp_calendar.get(Calendar.YEAR) == today.get(Calendar.YEAR))
                 ) {
                 btn_days[i + n + 7].setForeground(CLR_SUNDAY);
             } else {
@@ -531,7 +532,7 @@ class DayChooser extends JPanel implements ActionListener, KeyListener {
             }
             
             n++;
-            temp_calendar.add(java.util.Calendar.DATE, 1);
+            temp_calendar.add(Calendar.DATE, 1);
             day = temp_calendar.getTime();
         }
         
@@ -544,12 +545,12 @@ class DayChooser extends JPanel implements ActionListener, KeyListener {
     }
     
     protected void draw_weeks() {
-        java.util.Calendar temp_calendar = (java.util.Calendar) calendar.clone();
+        Calendar temp_calendar = (Calendar) calendar.clone();
         
         for (int i = 1; i < 7; i++) {
-            temp_calendar.set(java.util.Calendar.DAY_OF_MONTH, (i * 7) - 6);
+            temp_calendar.set(Calendar.DAY_OF_MONTH, (i * 7) - 6);
             
-            int week = temp_calendar.get(java.util.Calendar.WEEK_OF_YEAR);
+            int week = temp_calendar.get(Calendar.WEEK_OF_YEAR);
             String button_text = String.format("%02d", week);
             
             btn_weeks[i].setText(button_text);
@@ -564,12 +565,12 @@ class DayChooser extends JPanel implements ActionListener, KeyListener {
     
     public void set_day(int d) {
         if (d < 1) { d = 1; }
-        java.util.Calendar temp_calendar = (java.util.Calendar) calendar.clone();
-        temp_calendar.set(java.util.Calendar.DAY_OF_MONTH, 1);
-        temp_calendar.add(java.util.Calendar.MONTH, 1);
-        temp_calendar.add(java.util.Calendar.DATE, -1);
+        Calendar temp_calendar = (Calendar) calendar.clone();
+        temp_calendar.set(Calendar.DAY_OF_MONTH, 1);
+        temp_calendar.add(Calendar.MONTH, 1);
+        temp_calendar.add(Calendar.DATE, -1);
         
-        int max_days_in_month = temp_calendar.get(java.util.Calendar.DATE);
+        int max_days_in_month = temp_calendar.get(Calendar.DATE);
         if (d > max_days_in_month) { d = max_days_in_month; }
         
         int old_day = day;
@@ -592,8 +593,8 @@ class DayChooser extends JPanel implements ActionListener, KeyListener {
     }
     
     public void set_month(int m) {
-        calendar.set(java.util.Calendar.MONTH, m);
-        int max_days = calendar.getActualMaximum(java.util.Calendar.DAY_OF_MONTH);
+        calendar.set(Calendar.MONTH, m);
+        int max_days = calendar.getActualMaximum(Calendar.DAY_OF_MONTH);
         
         if (day > max_days) {
             day = max_days;
@@ -603,11 +604,11 @@ class DayChooser extends JPanel implements ActionListener, KeyListener {
     }
     
     public void set_year(int y) {
-        calendar.set(java.util.Calendar.YEAR, y);
+        calendar.set(Calendar.YEAR, y);
         draw_days();
     }
     
-    public void set_calendar(java.util.Calendar calendar) {
+    public void set_calendar(Calendar calendar) {
         this.calendar = calendar;
         draw_days();
     }
@@ -634,7 +635,7 @@ class DayChooser extends JPanel implements ActionListener, KeyListener {
         }
         
         int new_day = get_day() + offset;
-        if ((new_day >= 1) && (new_day <= calendar.getMaximum(java.util.Calendar.DAY_OF_MONTH))) {
+        if ((new_day >= 1) && (new_day <= calendar.getMaximum(Calendar.DAY_OF_MONTH))) {
             set_day(new_day);
         }
     }

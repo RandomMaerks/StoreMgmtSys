@@ -1,5 +1,6 @@
 package StorePages;
 
+import Addon.CalendarFrame;
 import Addon.ReadOnlyTableModel;
 import Addon.TableUtils;
 import Entities.Product;
@@ -38,6 +39,8 @@ public class ProductMgmt extends JPanel {
             this.tf_prod_purchase_price.setText("" + p.get_purchase_price());
             this.tf_prod_quantity.setText("" + p.get_quantity());
             this.tf_prod_status.setText(p.get_status());
+            this.tf_prod_unit.setText(p.get_unit());
+            this.tf_prod_expiry.setText(p.get_expiry_string());
         } catch (IndexOutOfBoundsException e) {
             this.tf_prod_name.setText("");
             this.tf_prod_id.setText("");
@@ -46,6 +49,8 @@ public class ProductMgmt extends JPanel {
             this.tf_prod_purchase_price.setText("");
             this.tf_prod_quantity.setText("");
             this.tf_prod_status.setText("");
+            this.tf_prod_unit.setText("");
+            this.tf_prod_expiry.setText("");
         }
         
         activate_edit_buttons(false);
@@ -54,10 +59,8 @@ public class ProductMgmt extends JPanel {
     private void view_table() {      
         DefaultTableModel model = (DefaultTableModel) this.tb_products.getModel();
         model.setNumRows(0);
-        int n = 1;
         for (Product p : data.product_list) {
             model.addRow(new Object[] {
-                n++,
                 p.get_id(),
                 p.get_barcode(),
                 p.get_name(),
@@ -94,16 +97,20 @@ public class ProductMgmt extends JPanel {
         this.tf_prod_purchase_price.setEditable(checked);
         this.tf_prod_quantity.setEditable(checked);
         this.tf_prod_status.setEditable(checked);
+        this.tf_prod_unit.setEditable(checked);
+        this.btn_prod_expiry.setEnabled(checked);
     }
     
     private void set_selected_product_data(Product p) {
         p.set_id(this.tf_prod_id.getText());
         p.set_name(this.tf_prod_name.getText());        
         p.set_barcode(this.tf_prod_barcode.getText());
-        p.set_selling_price(Integer.valueOf(this.tf_prod_selling_price.getText()));
-        p.set_purchase_price(Integer.valueOf(this.tf_prod_purchase_price.getText()));
-        p.set_quantity(Integer.valueOf(this.tf_prod_quantity.getText()));
+        p.set_selling_price(Integer.parseInt(this.tf_prod_selling_price.getText()));
+        p.set_purchase_price(Integer.parseInt(this.tf_prod_purchase_price.getText()));
+        p.set_quantity(Integer.parseInt(this.tf_prod_quantity.getText()));
         p.set_status(this.tf_prod_status.getText());
+        p.set_unit(this.tf_prod_unit.getText());
+        p.set_expiry(this.tf_prod_expiry.getText());
     }
     
     private void btn_edit_clicked(ActionEvent event) {
@@ -143,6 +150,8 @@ public class ProductMgmt extends JPanel {
         this.tf_prod_purchase_price.setText("");
         this.tf_prod_quantity.setText("");
         this.tf_prod_status.setText("");
+        this.tf_prod_unit.setText("");
+        this.tf_prod_expiry.setText("");
         
         activate_edit_buttons(true);
     }
@@ -197,6 +206,8 @@ public class ProductMgmt extends JPanel {
         lb_prod_purchase_price = new JLabel("Giá nhập (VND)");
         lb_prod_quantity = new JLabel("Tồn kho");
         lb_prod_status = new JLabel("Trạng thái");
+        lb_prod_unit = new JLabel("Đơn vị (chai, thùng, kg,...)");
+        lb_prod_expiry = new JLabel("Hạn dùng");
         
         tf_prod_name = new JTextField();
         tf_prod_id = new JTextField();
@@ -205,6 +216,19 @@ public class ProductMgmt extends JPanel {
         tf_prod_purchase_price = new JTextField();
         tf_prod_quantity = new JTextField();
         tf_prod_status = new JTextField();
+        tf_prod_unit = new JTextField();
+        
+        tf_prod_expiry = new JTextField();
+        tf_prod_expiry.setEditable(false);
+        
+        btn_prod_expiry = new JButton("Chọn ngày");
+        btn_prod_expiry.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent event) {
+                JFrame fr_prod_expiry = new CalendarFrame(tf_prod_expiry);
+                fr_prod_expiry.setVisible(true);
+            }
+        });
         
         btn_add = new JButton("Thêm mới");
         btn_add.addActionListener(this::btn_add_clicked);
@@ -224,7 +248,6 @@ public class ProductMgmt extends JPanel {
         tb_products = new JTable(
             new ReadOnlyTableModel(
                 new String[] {
-                    "STT",
                     "Mã SP",
                     "Mã vạch",
                     "Tên sản phẩm",
@@ -251,13 +274,7 @@ public class ProductMgmt extends JPanel {
         tb_products.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_NEXT_COLUMN);
         
         DefaultTableColumnModel tbcm_products = (DefaultTableColumnModel) tb_products.getColumnModel();
-        tbcm_products.getColumn(0).setPreferredWidth(5);
-        tbcm_products.getColumn(1).setPreferredWidth(5);
-        tbcm_products.getColumn(2).setPreferredWidth(5);
-        tbcm_products.getColumn(3).setPreferredWidth(150);
-        tbcm_products.getColumn(4).setPreferredWidth(10);
-        tbcm_products.getColumn(5).setPreferredWidth(10);
-        tbcm_products.getColumn(6).setPreferredWidth(5);
+        tbcm_products.getColumn(2).setPreferredWidth(130);
         
         TableUtils.set_cell_padding(tb_products, Theme.TOP, Theme.LEFT, Theme.BOTTOM, Theme.RIGHT);
         
@@ -314,6 +331,13 @@ public class ProductMgmt extends JPanel {
                         )
                     )
                 )
+                .addGroup(gl_search.createSequentialGroup()
+                    .addComponent(lb_prod_unit)
+                    .addComponent(tf_prod_unit)
+                    .addComponent(lb_prod_expiry)
+                    .addComponent(tf_prod_expiry)
+                    .addComponent(btn_prod_expiry)
+                )
             )
                     
             // Action buttons
@@ -368,6 +392,13 @@ public class ProductMgmt extends JPanel {
                         )
                     )
                 )
+                .addGroup(gl_search.createParallelGroup(GroupLayout.Alignment.CENTER)
+                    .addComponent(lb_prod_unit, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
+                    .addComponent(tf_prod_unit, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lb_prod_expiry, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
+                    .addComponent(tf_prod_expiry, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btn_prod_expiry, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
+                )
             )
                 
             // Action buttons
@@ -413,6 +444,8 @@ public class ProductMgmt extends JPanel {
     private JLabel lb_prod_purchase_price;
     private JLabel lb_prod_quantity;
     private JLabel lb_prod_status;
+    private JLabel lb_prod_unit;
+    private JLabel lb_prod_expiry;
     private JTextField tf_prod_name;
     private JTextField tf_prod_id;
     private JTextField tf_prod_barcode;
@@ -420,6 +453,9 @@ public class ProductMgmt extends JPanel {
     private JTextField tf_prod_purchase_price;
     private JTextField tf_prod_quantity;
     private JTextField tf_prod_status;
+    private JTextField tf_prod_unit;
+    private JTextField tf_prod_expiry;
+    private JButton btn_prod_expiry;
     private JButton btn_add;
     private JButton btn_edit;
     private JButton btn_save;

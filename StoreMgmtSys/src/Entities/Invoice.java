@@ -15,7 +15,7 @@ import java.util.ArrayList;
 public class Invoice {    
     private Customer customer = null;
     private Employee employee = null;
-    private Date date = null;
+    private Date date = new Date();
     private String status = "Unknown";
     private double discount = 0;
     
@@ -92,7 +92,7 @@ public class Invoice {
         try { 
             this.date = date_format.parse(date);
         } catch (ParseException e) {
-            System.getLogger(Customer.class.getName()).log(System.Logger.Level.ERROR, (String) null, e);
+            this.date = new Date();
         }
     }  
     

@@ -18,7 +18,7 @@ public class Customer {
     private String name = "";
     private String phone = "";
     private String address = "";
-    private Date birthday = null;
+    private Date birthday = new Date();
     private int debt = 0;
     
     SimpleDateFormat date_format = new SimpleDateFormat("dd/MM/yyyy");
@@ -64,7 +64,7 @@ public class Customer {
         try { 
             this.birthday = date_format.parse(birthday);
         } catch (ParseException e) {
-            this.birthday = null;
+            this.birthday = new Date();
         }
     }
     public void set_debt(int debt) { this.debt = debt; }

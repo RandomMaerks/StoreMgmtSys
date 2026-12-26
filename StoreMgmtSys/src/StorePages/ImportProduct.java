@@ -1,7 +1,7 @@
 package StorePages;
 
 import Accounts.Vendor;
-import Addon.Calendar;
+import Addon.CalendarFrame;
 import Addon.ReadOnlyTableModel;
 import Addon.TableUtils;
 import Addon.TextPrompt;
@@ -9,6 +9,7 @@ import Entities.Import;
 import Entities.ImportLine;
 import Entities.Product;
 import StoreMgmtSys.Data;
+import ThemedContainer.CardPanel;
 import ThemedContainer.ColoredButton;
 import ThemedContainer.Theme;
 import java.awt.CardLayout;
@@ -93,7 +94,37 @@ public class ImportProduct extends JPanel {
     }
         
     private void btn_view_clicked(ActionEvent event) {
+        Import i;
         
+        try {
+            i = data.import_list.get(tb_imp_selected_row);
+        } catch (IndexOutOfBoundsException e) {
+            return;
+        }
+        
+        lb_partimp_id.setText("Phiếu " + i.get_id());
+        
+        pn_partimp_vendor.set_data(i.get_vendor().get_name());
+        pn_partimp_date.set_data(i.get_date_string());
+        pn_partimp_total.set_data(Theme.parse_currency(i.get_amount_total()));
+        pn_partimp_paid.set_data(Theme.parse_currency(i.get_amount_paid()));
+        pn_partimp_debt.set_data(Theme.parse_currency(i.get_amount_debt()));
+        
+        DefaultTableModel model = (DefaultTableModel) this.tb_partimp_implines.getModel();
+        model.setNumRows(0);
+        for (ImportLine l : i.import_lines) {
+            Product p = l.get_product();
+            model.addRow(new Object[] {
+                p.get_name(),
+                l.get_quantity() + " " + p.get_unit(),
+                Theme.parse_currency(p.get_purchase_price()),
+                l.get_discount() + "%",
+                Theme.parse_currency(l.get_total())
+            });
+        }
+        TableUtils.adjust_table_height(tb_partimp_implines);
+        
+        cl_main.show(this, "PARTIMP");
     }
     
     private void btn_pay_clicked(ActionEvent event) {
@@ -156,12 +187,14 @@ public class ImportProduct extends JPanel {
         for (ImportLinePanel pn : alpn_irc_imp_lines) {
             try {
                 import_lines.add(pn.get_import_line());
-                pn.increase_product_quantity();
             } catch (Exception e) {
-                lb_irc_warning.setText("Vui lòng chọn sản phẩm.");
+                lb_irc_warning.setText(e.toString());
                 lb_irc_warning.setVisible(true);
                 return;
             }
+            
+            pn.increase_product_quantity();
+            pn.update_product_expiry();
         }
         String note = tf_irc_note.getText();
         
@@ -169,7 +202,6 @@ public class ImportProduct extends JPanel {
         try {
             new_import.set_amount_paid(Integer.parseInt(tf_irc_payment_amount.getText()));
         } catch (Exception e) {
-            e.printStackTrace();
             lb_irc_warning.setText("Số tiền trả phải là số nguyên, đơn vị VND.");
             lb_irc_warning.setVisible(true);
             return;
@@ -216,6 +248,10 @@ public class ImportProduct extends JPanel {
             tf_irc_payment_amount.setText("0");
             tf_irc_payment_amount.setEditable(false);
         }
+    }
+    
+    private void btn_partimp_close_clicked(ActionEvent event) {
+        cl_main.show(this, "OVERVIEW");
     }
     
     public void reset() {
@@ -319,6 +355,113 @@ public class ImportProduct extends JPanel {
         );
         
         
+        /* PARTICULAR IMPORT PAGE */
+        
+        // Object initialization
+        
+        lb_partimp_id = new JLabel();
+        lb_partimp_id.setFont(Theme.FNT_TITLE);
+        
+        btn_partimp_close = new ColoredButton("Đóng", Theme.CLR_PRIMARY, Color.WHITE);
+        btn_partimp_close.addActionListener(this::btn_partimp_close_clicked);
+        
+        pn_partimp_vendor = new CardPanel(Color.WHITE, Theme.POSITIVE, "Nhà sản xuất", "-");
+        pn_partimp_date = new CardPanel(Color.WHITE, Theme.POSITIVE, "Ngày nhập", "-");
+        pn_partimp_total = new CardPanel(Color.WHITE, Theme.POSITIVE, "Tổng", "0đ");
+        pn_partimp_paid = new CardPanel(Color.WHITE, Theme.POSITIVE, "Đã thanh toán", "0đ");
+        pn_partimp_debt = new CardPanel(Color.WHITE, Theme.NEGATIVE, "Nợ", "0đ");
+        
+        pn_partimp_statistics = new JPanel();
+        
+        lb_partimp_implines = new JLabel("Đơn hàng gần đây");
+        
+        tb_partimp_implines = new JTable(
+            new ReadOnlyTableModel(
+                new String[] {
+                    "Sản phẩm",
+                    "Số lượng",
+                    "Giá nhập",
+                    "Chiết khẩu %",
+                    "Thành tiền"
+                },
+                0
+            )
+        );
+        tb_partimp_implines.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_NEXT_COLUMN);
+        
+        TableUtils.set_cell_padding(tb_partimp_implines, Theme.TOP, Theme.LEFT, Theme.BOTTOM, Theme.RIGHT);
+        
+        DefaultTableColumnModel tbcm_partimp = (DefaultTableColumnModel) tb_partimp_implines.getColumnModel();
+        tbcm_partimp.getColumn(0).setPreferredWidth(200);
+        
+        sp_table_partimp_implines = new JScrollPane();
+        sp_table_partimp_implines.setViewportView(tb_partimp_implines);
+        
+        // Statistics layout setup
+        
+        GroupLayout gl_partimp_statistics = new GroupLayout(pn_partimp_statistics);
+        pn_partimp_statistics.setLayout(gl_partimp_statistics);
+        gl_partimp_statistics.setAutoCreateGaps(true);
+        
+        gl_partimp_statistics.setHorizontalGroup(
+            gl_partimp_statistics.createSequentialGroup()
+            .addGroup(gl_partimp_statistics.createParallelGroup()
+                .addComponent(pn_partimp_vendor, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(pn_partimp_paid, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            )
+            .addGroup(gl_partimp_statistics.createParallelGroup()
+                .addComponent(pn_partimp_date, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(pn_partimp_debt, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)            
+            )
+            .addComponent(pn_partimp_total, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+        );
+        gl_partimp_statistics.setVerticalGroup(
+            gl_partimp_statistics.createSequentialGroup()
+            .addGroup(gl_partimp_statistics.createParallelGroup()
+                .addComponent(pn_partimp_vendor)
+                .addComponent(pn_partimp_date)
+                .addComponent(pn_partimp_total)
+            )
+            .addGroup(gl_partimp_statistics.createParallelGroup()
+                .addComponent(pn_partimp_paid)
+                .addComponent(pn_partimp_debt)
+            )
+        );
+        
+        pn_partimp = new JPanel();
+        
+        // Main layout setup
+
+        GroupLayout gl_partimp_main = new GroupLayout(pn_partimp);
+        pn_partimp.setLayout(gl_partimp_main);
+        gl_partimp_main.setAutoCreateGaps(true);
+        gl_partimp_main.setAutoCreateContainerGaps(true);
+        
+        gl_partimp_main.setHorizontalGroup(
+            gl_partimp_main.createParallelGroup(GroupLayout.Alignment.LEADING)
+            .addGroup(gl_partimp_main.createSequentialGroup()
+                .addComponent(lb_partimp_id)
+                .addGap(0, Short.MAX_VALUE, Short.MAX_VALUE)
+                .addComponent(btn_partimp_close)
+            )
+            .addComponent(pn_partimp_statistics, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(lb_partimp_implines)
+            .addComponent(sp_table_partimp_implines)
+        );
+        gl_partimp_main.setVerticalGroup(
+            gl_partimp_main.createSequentialGroup()
+            .addGroup(gl_partimp_main.createParallelGroup(GroupLayout.Alignment.LEADING)
+                .addComponent(lb_partimp_id)
+                .addComponent(btn_partimp_close, 30, 30, 30)
+            )
+            .addGap(10, 10, 10)
+            .addComponent(pn_partimp_statistics)
+            .addGap(30, 30, 30)
+            .addComponent(lb_partimp_implines)
+            .addComponent(sp_table_partimp_implines)
+        );
+        
+        
         /* IMPORT RECEIPT CREATOR PAGE */
         
         // Object initialization
@@ -340,7 +483,7 @@ public class ImportProduct extends JPanel {
         btn_irc_imp_date = new JButton("Chọn ngày...");
         btn_irc_imp_date.addActionListener(this::btn_irc_imp_date_clicked);
         
-        fr_irc_calendar = new Calendar(tf_irc_imp_date);
+        fr_irc_calendar = new CalendarFrame(tf_irc_imp_date);
         
         pn_irc_imp_lines = new JPanel();
         BoxLayout bl_irc_imp_lines = new BoxLayout(pn_irc_imp_lines, BoxLayout.PAGE_AXIS);
@@ -508,6 +651,7 @@ public class ImportProduct extends JPanel {
         
         setLayout(cl_main);
         add(pn_overview, "OVERVIEW");
+        add(pn_partimp, "PARTIMP");
         add(pn_receipt_creator, "RECEIPT");
         
         cl_main.show(this, "OVERVIEW");
@@ -522,6 +666,20 @@ public class ImportProduct extends JPanel {
     private JButton btn_pay;
     private JTable tb_imports;
     private JScrollPane sp_table_imports;
+    
+    // Particular import page
+    private JPanel pn_partimp;
+    private JButton btn_partimp_close;
+    private JLabel lb_partimp_id;
+    private JPanel pn_partimp_statistics;
+    private CardPanel pn_partimp_vendor;
+    private CardPanel pn_partimp_date;
+    private CardPanel pn_partimp_total;
+    private CardPanel pn_partimp_paid;
+    private CardPanel pn_partimp_debt;
+    private JLabel lb_partimp_implines;
+    private JTable tb_partimp_implines;
+    private JScrollPane sp_table_partimp_implines;
     
     // Import receipt creator page
     private JPanel pn_receipt_creator;
@@ -556,12 +714,14 @@ public class ImportProduct extends JPanel {
 class ImportLinePanel extends JPanel {
     protected ImportProduct main = null;
     
-    public JComboBox cb_irc_imp_partline_product;
-    public JTextField tf_irc_imp_partline_quantity;
-    public JTextField tf_irc_imp_partline_purchase_price;
-    public JTextField tf_irc_imp_partline_discount;
-    public JLabel lb_irc_imp_partline_total;
-    public JButton btn_irc_imp_partline_delete;
+    public JComboBox cb_partline_product;
+    public JTextField tf_partline_quantity;
+    public JTextField tf_partline_purchase_price;
+    public JTextField tf_partline_discount;
+    public JTextField tf_partline_expiry;
+    public JButton btn_partline_expiry;
+    public JLabel lb_partline_total;
+    public JButton btn_partline_delete;
     
     public ImportLinePanel(ImportProduct main) {
         this.main = main;
@@ -571,37 +731,51 @@ class ImportLinePanel extends JPanel {
         
         setBorder(BorderFactory.createEmptyBorder(Theme.TOP, Theme.LEFT, Theme.BOTTOM, Theme.RIGHT));
         
-        cb_irc_imp_partline_product = new JComboBox();
-        cb_irc_imp_partline_product.setPreferredSize(new java.awt.Dimension(300, 10));
-        cb_irc_imp_partline_product.addItem("- Chọn sản phẩm -");
+        cb_partline_product = new JComboBox();
+        cb_partline_product.setPreferredSize(new java.awt.Dimension(200, 10));
+        cb_partline_product.addItem("- Chọn sản phẩm -");
         for (int i = 0; i < data.product_list.size(); i++) {
-            cb_irc_imp_partline_product.addItem(data.product_list.get(i));
+            cb_partline_product.addItem(data.product_list.get(i));
         }
         
-        tf_irc_imp_partline_quantity = new JTextField();
-        tf_irc_imp_partline_purchase_price = new JTextField();
-        tf_irc_imp_partline_discount = new JTextField();
+        tf_partline_quantity = new JTextField();
+        tf_partline_purchase_price = new JTextField();
+        tf_partline_discount = new JTextField();
+        tf_partline_expiry = new JTextField();
         
-        tf_irc_imp_partline_purchase_price.setEditable(false);
-        
-        TextPrompt tp_irc_imp_partline_quantity = new TextPrompt("Số lượng", tf_irc_imp_partline_quantity);
-        TextPrompt tp_irc_imp_partline_purchase_price = new TextPrompt("Giá nhập (đ)", tf_irc_imp_partline_purchase_price);
-        TextPrompt tp_irc_imp_partline_discount = new TextPrompt("Chiết khẩu (%)", tf_irc_imp_partline_discount);
-        
-        lb_irc_imp_partline_total = new JLabel("Thành tiền: 0đ");
-        lb_irc_imp_partline_total.setPreferredSize(new java.awt.Dimension(180, 10));
-        lb_irc_imp_partline_total.setHorizontalAlignment(SwingConstants.RIGHT);
-        
-        btn_irc_imp_partline_delete = new JButton("×");
-        
-        cb_irc_imp_partline_product.addActionListener(new ActionListener() {
+        btn_partline_expiry = new JButton("Chọn");
+        btn_partline_expiry.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent event) {
-                Product product = (Product) cb_irc_imp_partline_product.getSelectedItem();
+                JFrame fr_partline_expiry = new CalendarFrame(tf_partline_expiry);
+                fr_partline_expiry.setVisible(true);
+            }
+        });
+        
+        tf_partline_purchase_price.setEditable(false);
+        tf_partline_expiry.setEditable(false);
+        
+        TextPrompt tp_partline_quantity = new TextPrompt("Số lượng", tf_partline_quantity);
+        TextPrompt tp_partline_purchase_price = new TextPrompt("Giá nhập (đ)", tf_partline_purchase_price);
+        TextPrompt tp_partline_discount = new TextPrompt("Chiết khẩu (%)", tf_partline_discount);
+        TextPrompt tp_partline_expiry = new TextPrompt("Hạn dùng", tf_partline_expiry);
+        
+        lb_partline_total = new JLabel("0đ");
+        lb_partline_total.setPreferredSize(new java.awt.Dimension(100, 10));
+        lb_partline_total.setHorizontalAlignment(SwingConstants.RIGHT);
+        
+        btn_partline_delete = new JButton("×");
+        
+        cb_partline_product.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent event) {
+                if (cb_partline_product.getSelectedIndex() == 0) return;
                 
-                tf_irc_imp_partline_quantity.setText("1");
-                tf_irc_imp_partline_purchase_price.setText("" + product.get_purchase_price());
-                tf_irc_imp_partline_discount.setText("0");
+                Product product = (Product) cb_partline_product.getSelectedItem();
+                
+                tf_partline_quantity.setText("1");
+                tf_partline_purchase_price.setText("" + product.get_purchase_price());
+                tf_partline_discount.setText("0");
                 
                 update_total();
             }
@@ -613,31 +787,34 @@ class ImportLinePanel extends JPanel {
             @Override public void changedUpdate(DocumentEvent event) { update_total(); }
         };
         
-        tf_irc_imp_partline_quantity.getDocument().addDocumentListener(listener);
-        tf_irc_imp_partline_purchase_price.getDocument().addDocumentListener(listener);
-        tf_irc_imp_partline_discount.getDocument().addDocumentListener(listener);
+        tf_partline_quantity.getDocument().addDocumentListener(listener);
+        tf_partline_purchase_price.getDocument().addDocumentListener(listener);
+        tf_partline_discount.getDocument().addDocumentListener(listener);
         
-        BoxLayout bl_irc_imp_partline = new BoxLayout(this, BoxLayout.LINE_AXIS);
-        setLayout(bl_irc_imp_partline);
+        BoxLayout bl_partline = new BoxLayout(this, BoxLayout.LINE_AXIS);
+        setLayout(bl_partline);
         
-        add(cb_irc_imp_partline_product);
+        add(cb_partline_product);
         add(Box.createRigidArea(new java.awt.Dimension(5, 0)));
-        add(tf_irc_imp_partline_quantity);
+        add(tf_partline_quantity);
         add(Box.createRigidArea(new java.awt.Dimension(5, 0)));
-        add(tf_irc_imp_partline_purchase_price);
+        add(tf_partline_purchase_price);
         add(Box.createRigidArea(new java.awt.Dimension(5, 0)));
-        add(tf_irc_imp_partline_discount);
+        add(tf_partline_discount);
         add(Box.createRigidArea(new java.awt.Dimension(5, 0)));
-        add(lb_irc_imp_partline_total);
+        add(tf_partline_expiry);
+        add(btn_partline_expiry);
         add(Box.createRigidArea(new java.awt.Dimension(5, 0)));
-        add(btn_irc_imp_partline_delete);
+        add(lb_partline_total);
+        add(Box.createRigidArea(new java.awt.Dimension(5, 0)));
+        add(btn_partline_delete);
     }
     
     public int get_total() {
         try {
-            int quantity = Integer.parseInt(tf_irc_imp_partline_quantity.getText());
-            int price = Integer.parseInt(tf_irc_imp_partline_purchase_price.getText());
-            double discount = Double.parseDouble(tf_irc_imp_partline_discount.getText());
+            int quantity = Integer.parseInt(tf_partline_quantity.getText());
+            int price = Integer.parseInt(tf_partline_purchase_price.getText());
+            double discount = Double.parseDouble(tf_partline_discount.getText());
 
             return quantity * (int) (price * (1 - discount / 100.0));
         } catch (NumberFormatException e) {
@@ -646,28 +823,40 @@ class ImportLinePanel extends JPanel {
     }
     
     private void update_total() {
-        lb_irc_imp_partline_total.setText("Thành tiền: " + Theme.parse_currency(get_total()));
+        lb_partline_total.setText(Theme.parse_currency(get_total()));
         main.update_import_amount_total();
     };
     
     public void set_callback(Runnable callback) {
-        btn_irc_imp_partline_delete.addActionListener(e -> callback.run());
+        btn_partline_delete.addActionListener(e -> callback.run());
     }
     
     public ImportLine get_import_line() throws Exception {
-        if (cb_irc_imp_partline_product.getSelectedIndex() == 0) {
-            throw new Exception();
+        if (cb_partline_product.getSelectedIndex() == 0) {
+            throw new Exception("Vui lòng chọn sản phẩm.");
         }
-        return new ImportLine(
-            (Product) cb_irc_imp_partline_product.getSelectedItem(),
-            Integer.parseInt(tf_irc_imp_partline_quantity.getText()),
-            Double.parseDouble(tf_irc_imp_partline_discount.getText())
-        );
+        
+        Product new_product = (Product) cb_partline_product.getSelectedItem();
+        int quantity = Integer.parseInt(tf_partline_quantity.getText());
+        double discount = Double.parseDouble(tf_partline_discount.getText());
+        String expiry = tf_partline_expiry.getText();
+        
+        if (expiry.isEmpty()) {
+            throw new Exception("Vui lòng đặt hạn dùng cho sản phẩm " + new_product.get_name() + ".");
+        }
+        
+        return new ImportLine(new_product, quantity, discount, expiry);
     }
     
     public void increase_product_quantity() {
-        Product p = (Product) cb_irc_imp_partline_product.getSelectedItem();
-        int line_quantity = Integer.parseInt(tf_irc_imp_partline_quantity.getText());
+        Product p = (Product) cb_partline_product.getSelectedItem();
+        int line_quantity = Integer.parseInt(tf_partline_quantity.getText());
         p.set_quantity(p.get_quantity() + line_quantity);
+    }
+    
+    public void update_product_expiry() {
+        Product p = (Product) cb_partline_product.getSelectedItem();
+        String expiry = tf_partline_expiry.getText();
+        p.set_expiry(expiry);
     }
 }

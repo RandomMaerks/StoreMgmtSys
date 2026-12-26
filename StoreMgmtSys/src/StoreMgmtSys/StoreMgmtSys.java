@@ -189,7 +189,6 @@ public class StoreMgmtSys extends JFrame {
     private void btn_store_importproduct_clicked(ActionEvent event) { set_page("IMPORT"); }
     private void btn_store_exportproduct_clicked(ActionEvent event) { set_page("EXPORT"); }
     private void btn_store_vendormgmt_clicked(ActionEvent event) { set_page("VENDOR"); }
-    private void btn_store_shiftmgmt_clicked(ActionEvent event) { set_page("SHIFT"); }
     
     // <editor-fold defaultstate="collapsed" desc="UI component initialization">  
     private void init_components() {

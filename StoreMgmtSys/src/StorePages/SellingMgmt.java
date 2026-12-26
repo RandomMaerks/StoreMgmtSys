@@ -7,7 +7,6 @@ import Entities.Invoice;
 import Entities.Line;
 import Entities.Product;
 import StoreMgmtSys.Data;
-import StoreMgmtSys.StoreMgmtSys;
 import ThemedContainer.ColoredButton;
 import ThemedContainer.Theme;
 import java.awt.*;
@@ -28,6 +27,13 @@ public class SellingMgmt extends JPanel {
     }
     
     public void add_new_line(Product product) {
+        for (LinePanel pn : alpn_all_lines) {
+            if (pn.product == product) {
+                pn.add_quantity();
+                return;
+            }
+        }
+        
         LinePanel pn_partline = new LinePanel(this, product);
         
         alpn_all_lines.add(pn_partline);
@@ -592,7 +598,10 @@ class ProductPanel extends JPanel {
         ta_product_name.setRows(2);
         ta_product_name.setColumns(10);
         
-        lb_selling_price = new JLabel(Theme.parse_currency(product.get_selling_price()));
+        lb_selling_price = new JLabel(
+            Theme.parse_currency(product.get_selling_price()) +
+            " / " + product.get_unit()
+        );
         lb_selling_price.setFont(Theme.FNT_SUBTITLE);
         lb_selling_price.setForeground(Theme.CLR_PRIMARY);
         
@@ -635,7 +644,7 @@ class ProductPanel extends JPanel {
             }
         };
         
-        if (product.out_of_stock()){
+        if (product.out_of_stock()) {
             setBackground(Color.LIGHT_GRAY);
             
             lb_quantity.setForeground(Theme.NEGATIVE);
@@ -798,6 +807,11 @@ class LinePanel extends JPanel {
         }
         
         return new Line(product, quantity, discount);
+    }
+    
+    public void add_quantity() {
+        int old_quantity = (int) spnr_quantity.getValue();
+        spnr_quantity.setValue(old_quantity + 1);
     }
 }
 

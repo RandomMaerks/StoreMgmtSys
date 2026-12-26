@@ -1,6 +1,9 @@
 package Entities;
 
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 
 /**
  *
@@ -17,16 +20,29 @@ public class Product {
     private String status = "";
     private String unit = "";
     private int minimum_quantity = 5;
+    private Date expiry = new Date();
+    
+    SimpleDateFormat date_format = new SimpleDateFormat("dd/MM/yyyy");
     
     // Constructor methods
     public Product() {}
+    public Product(String id, String barcode, String name, String unit,
+        int selling_price, int purchase_price, int quantity, String status
+    ) {
+        this(id, barcode, name, unit, selling_price, purchase_price, quantity, status, new Date());
+    }
     public Product(String id, String barcode, String name, int selling_price,
         int purchase_price, int quantity, String status
     ) {
-        this(id, barcode, name, "cái", selling_price, purchase_price, quantity, status);
+        this(id, barcode, name, "cái", selling_price, purchase_price, quantity, status, new Date());
+    }
+    public Product(String id, String barcode, String name, int selling_price,
+        int purchase_price, int quantity, String status, String expiry
+    ) {
+        this(id, barcode, name, "cái", selling_price, purchase_price, quantity, status, expiry);
     }
     public Product(String id, String barcode, String name, String unit,
-        int selling_price, int purchase_price, int quantity, String status
+        int selling_price, int purchase_price, int quantity, String status, String expiry
     ) {
         this.id = id;
         this.name = name;
@@ -36,6 +52,20 @@ public class Product {
         set_purchase_price(purchase_price);
         set_quantity(quantity);
         this.status = status;
+        set_expiry(expiry);
+    }
+    public Product(String id, String barcode, String name, String unit,
+        int selling_price, int purchase_price, int quantity, String status, Date expiry
+    ) {
+        this.id = id;
+        this.name = name;
+        this.barcode = barcode;
+        this.unit = unit;
+        set_selling_price(selling_price);
+        set_purchase_price(purchase_price);
+        set_quantity(quantity);
+        this.status = status;
+        this.expiry = expiry;
     }
     
     
@@ -63,6 +93,15 @@ public class Product {
         }
         this.quantity = quantity;
     }
+    public void set_expiry(String expiry) {
+        try { 
+            this.expiry = date_format.parse(expiry);
+        } catch (ParseException e) {
+            this.expiry = new Date();
+        }
+    }
+    public void set_expiry(Date expiry) { this.expiry = expiry; }
+    public void set_unit(String unit) { this.unit = unit; }
     
     // Getter methods
     public String get_id() { return id; }
@@ -74,6 +113,12 @@ public class Product {
     public int get_selling_price() { return this.selling_price; }
     public int get_quantity() { return this.quantity; }
     @Override public String toString() { return name; }
+    public String get_expiry_string() {
+        if (expiry == null) return "";
+        return date_format.format(expiry);
+    }
+    public Date get_expiry() { return expiry; }
+    public String get_unit() { return unit; }
     
     public boolean running_low() { return quantity <= minimum_quantity; }
     public boolean out_of_stock() { return quantity <= 0; }
