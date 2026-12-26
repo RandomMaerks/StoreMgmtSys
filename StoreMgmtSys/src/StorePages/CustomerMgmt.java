@@ -10,6 +10,7 @@ import ThemedContainer.CardPanel;
 import ThemedContainer.ColoredButton;
 import ThemedContainer.Theme;
 
+
 import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.event.*;
@@ -52,10 +53,8 @@ public class CustomerMgmt extends JPanel {
     private void view_table() {      
         DefaultTableModel model = (DefaultTableModel) this.tb_customers.getModel();
         model.setNumRows(0);
-        int n = 1;
         for (Customer c : data.customer_list) {
             model.addRow(new Object[] {
-                n++,
                 c.get_name(),
                 c.get_phone(),
                 c.get_rank(),
@@ -68,9 +67,7 @@ public class CustomerMgmt extends JPanel {
         TableUtils.adjust_table_height(tb_customers);
         try {
             tb_customers.setRowSelectionInterval(tb_cust_selected_row, tb_cust_selected_row);
-        } catch (IllegalArgumentException e) {
-            e.printStackTrace();
-        }
+        } catch (IllegalArgumentException e) { }
     }
     
     private void activate_edit_buttons(boolean checked) {
@@ -255,7 +252,6 @@ public class CustomerMgmt extends JPanel {
         tb_customers = new JTable(
             new ReadOnlyTableModel(
                 new String[] {
-                    "STT",
                     "Họ tên",
                     "Điện thoại",
                     "Hạng",
@@ -284,10 +280,9 @@ public class CustomerMgmt extends JPanel {
         TableUtils.set_cell_padding(tb_customers, Theme.TOP, Theme.LEFT, Theme.BOTTOM, Theme.RIGHT);
         
         DefaultTableColumnModel tbcm_customer = (DefaultTableColumnModel) tb_customers.getColumnModel();
-        tbcm_customer.getColumn(0).setPreferredWidth(5);
-        tbcm_customer.getColumn(1).setPreferredWidth(150);
-        tbcm_customer.getColumn(4).setPreferredWidth(5);
-        tbcm_customer.getColumn(6).setPreferredWidth(5);
+        tbcm_customer.getColumn(0).setPreferredWidth(150);
+        tbcm_customer.getColumn(3).setPreferredWidth(5);
+        tbcm_customer.getColumn(5).setPreferredWidth(5);
         
         sp_table_customers = new JScrollPane();
         sp_table_customers.setViewportView(tb_customers);

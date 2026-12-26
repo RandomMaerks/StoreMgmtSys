@@ -12,7 +12,6 @@ import java.util.Date;
 public class Product {
     private String id = "";
     private String name = "";
-    private String description = "";
     private String barcode = "";
     private int selling_price = 0;
     private int purchase_price = 0;
@@ -72,7 +71,6 @@ public class Product {
     // Setter methods
     public void set_id(String id) { this.id = id; }
     public void set_name(String name) { this.name = name; }
-    public void set_description(String description) { this.description = description; }
     public void set_barcode(String barcode) { this.barcode = barcode; }
     public void set_status(String status) { this.status = status; }
     public void set_selling_price(int price) throws IllegalArgumentException {
@@ -106,7 +104,6 @@ public class Product {
     // Getter methods
     public String get_id() { return id; }
     public String get_name() { return name; }
-    public String get_description() { return description; }
     public String get_barcode() { return barcode; }
     public int get_purchase_price() { return purchase_price; }
     public String get_status() { return status; }

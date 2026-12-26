@@ -12,6 +12,7 @@ import StoreMgmtSys.Data;
 import ThemedContainer.CardPanel;
 import ThemedContainer.ColoredButton;
 import ThemedContainer.Theme;
+
 import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.event.*;
@@ -51,9 +52,7 @@ public class ImportProduct extends JPanel {
         
         try {
             tb_imports.setRowSelectionInterval(tb_imp_selected_row, tb_imp_selected_row);
-        } catch (IllegalArgumentException e) {
-            e.printStackTrace();
-        }
+        } catch (IllegalArgumentException e) { }
     }
     
     private void activate_import_action_buttons(boolean checked) {
@@ -309,12 +308,7 @@ public class ImportProduct extends JPanel {
         tb_imports.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_NEXT_COLUMN);
         
         DefaultTableColumnModel tbcm_products = (DefaultTableColumnModel) tb_imports.getColumnModel();
-        tbcm_products.getColumn(0).setPreferredWidth(5);
-        tbcm_products.getColumn(1).setPreferredWidth(5);
         tbcm_products.getColumn(2).setPreferredWidth(150);
-        tbcm_products.getColumn(3).setPreferredWidth(10);
-        tbcm_products.getColumn(4).setPreferredWidth(10);
-        tbcm_products.getColumn(5).setPreferredWidth(10);
         
         TableUtils.set_cell_padding(tb_imports, Theme.TOP, Theme.LEFT, Theme.BOTTOM, Theme.RIGHT);
         

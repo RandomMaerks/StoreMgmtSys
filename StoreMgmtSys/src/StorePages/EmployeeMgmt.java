@@ -55,9 +55,7 @@ public class EmployeeMgmt extends JPanel {
         TableUtils.adjust_table_height(tb_employees);
         try {
             tb_employees.setRowSelectionInterval(tb_emp_selected_row, tb_emp_selected_row);
-        } catch (IllegalArgumentException e) {
-            e.printStackTrace();
-        }
+        } catch (IllegalArgumentException e) { }
         
         DefaultTableModel model2 = (DefaultTableModel) this.tb_profitbyemp.getModel();
         model2.setNumRows(0);

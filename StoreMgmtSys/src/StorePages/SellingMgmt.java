@@ -9,6 +9,7 @@ import Entities.Product;
 import StoreMgmtSys.Data;
 import ThemedContainer.ColoredButton;
 import ThemedContainer.Theme;
+import ThemedContainer.WrappableText;
 import java.awt.*;
 import java.awt.event.*;
 import java.util.ArrayList;
@@ -587,14 +588,8 @@ class ProductPanel extends JPanel {
         this.main = main;
         this.product = product;
         
-        ta_product_name = new JTextArea(product.get_name());
+        ta_product_name = new WrappableText(product.get_name());
         ta_product_name.setFont(Theme.FNT_SUBTITLE);
-        ta_product_name.setWrapStyleWord(true);
-        ta_product_name.setLineWrap(true);
-        ta_product_name.setOpaque(false);
-        ta_product_name.setEditable(false);
-        ta_product_name.setFocusable(false);
-        ta_product_name.setBackground(Color.WHITE);
         ta_product_name.setRows(2);
         ta_product_name.setColumns(10);
         

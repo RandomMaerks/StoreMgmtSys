@@ -6,6 +6,7 @@ import StoreMgmtSys.Data;
 import ThemedContainer.CardPanel;
 import ThemedContainer.ColoredButton;
 import ThemedContainer.Theme;
+
 import java.awt.BorderLayout;
 
 import java.awt.Color;
@@ -13,7 +14,6 @@ import java.awt.Dimension;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
-import java.awt.GridLayout;
 import java.awt.RenderingHints;
 import javax.swing.*;
 
@@ -110,7 +110,7 @@ public class Overview extends JPanel {
         lb_title = new JLabel("Tổng quan");
         lb_title.setFont(Theme.FNT_TITLE);
         
-        lb_date = new JLabel();
+        lb_date = new JLabel("");
         lb_date.setForeground(Theme.CLR_SUBTITLE);
         
         btn_selling = new ColoredButton("Mở màn hình bán hàng");

@@ -74,9 +74,7 @@ public class ProductMgmt extends JPanel {
         
         try {
             tb_products.setRowSelectionInterval(tb_prod_selected_row, tb_prod_selected_row);
-        } catch (IllegalArgumentException e) {
-            e.printStackTrace();
-        }
+        } catch (IllegalArgumentException e) { }
     }
     
     private void activate_edit_buttons(boolean checked) {
