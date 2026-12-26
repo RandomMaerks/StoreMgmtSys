@@ -195,8 +195,6 @@ public class ProductMgmt extends JPanel {
         lb_title = new JLabel("Hàng hoá & danh mục");
         lb_title.setFont(Theme.FNT_TITLE);
         
-        lb_search = new JLabel("Tìm kiếm:");
-        
         lb_prod_name = new JLabel("Tên sản phẩm");
         lb_prod_id = new JLabel("Mã sản phẩm");
         lb_prod_barcode = new JLabel("Mã vạch");
@@ -288,9 +286,6 @@ public class ProductMgmt extends JPanel {
         
         gl_search.setHorizontalGroup(
             gl_search.createParallelGroup(GroupLayout.Alignment.LEADING)
-            // "Tìm kiếm" text label
-            .addComponent(lb_search)
-                    
             // Product details
             .addGroup(gl_search.createParallelGroup(GroupLayout.Alignment.LEADING)
                 .addGroup(gl_search.createSequentialGroup()
@@ -349,9 +344,6 @@ public class ProductMgmt extends JPanel {
         );
         gl_search.setVerticalGroup(
             gl_search.createSequentialGroup()
-            // "Tìm kiếm" text label
-            .addComponent(lb_search)
-                    
             // Product details
             .addGroup(gl_search.createSequentialGroup()
                 .addGroup(gl_search.createParallelGroup(GroupLayout.Alignment.CENTER)
@@ -434,7 +426,6 @@ public class ProductMgmt extends JPanel {
     // <editor-fold defaultstate="collapsed" desc="Variable declaration">
     private JPanel pn_search;      
     private JLabel lb_title;
-    private JLabel lb_search;
     private JLabel lb_prod_name;
     private JLabel lb_prod_id;
     private JLabel lb_prod_barcode;

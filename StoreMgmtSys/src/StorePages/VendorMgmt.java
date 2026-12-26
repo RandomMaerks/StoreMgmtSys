@@ -219,8 +219,6 @@ public class VendorMgmt extends JPanel {
         lb_description = new JLabel("Tổng công nợ phải trả: 0đ");
         lb_description.setForeground(Theme.CLR_SUBTITLE);
         
-        lb_search = new JLabel("Tìm kiếm:");
-        
         lb_vend_name = new JLabel("Tên nhà cung cấp");
         lb_vend_contact = new JLabel("Đầu mối");
         lb_vend_phone = new JLabel("Số điện thoại");
@@ -294,9 +292,6 @@ public class VendorMgmt extends JPanel {
         
         gl_search.setHorizontalGroup(
             gl_search.createParallelGroup(GroupLayout.Alignment.LEADING)
-            // "Tìm kiếm" text label
-            .addComponent(lb_search)
-                    
             // Vendor details
             .addGroup(gl_search.createParallelGroup(GroupLayout.Alignment.LEADING)
                 .addGroup(gl_search.createSequentialGroup()
@@ -331,9 +326,6 @@ public class VendorMgmt extends JPanel {
         );
         gl_search.setVerticalGroup(
             gl_search.createSequentialGroup()
-            // "Tìm kiếm" text label
-            .addComponent(lb_search)
-                    
             // Vendor details
             .addGroup(gl_search.createSequentialGroup()
                 .addGroup(gl_search.createParallelGroup()
@@ -510,7 +502,6 @@ public class VendorMgmt extends JPanel {
     private JPanel pn_search;
     private JLabel lb_title;
     private JLabel lb_description;
-    private JLabel lb_search;
     private JLabel lb_vend_name;
     private JLabel lb_vend_contact;
     private JLabel lb_vend_phone;

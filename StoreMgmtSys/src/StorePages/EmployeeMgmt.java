@@ -165,8 +165,6 @@ public class EmployeeMgmt extends JPanel {
         lb_title = new JLabel("Nhân viên & ca làm");
         lb_title.setFont(Theme.FNT_TITLE);
         
-        lb_search = new JLabel("Tìm kiếm");
-        
         lb_emp_name = new JLabel("Tên nhân viên");
         tf_emp_name = new JTextField();
         
@@ -265,9 +263,6 @@ public class EmployeeMgmt extends JPanel {
         
         gl_search.setHorizontalGroup(
             gl_search.createParallelGroup(GroupLayout.Alignment.LEADING)
-            // "Tìm kiếm" text label
-            .addComponent(lb_search)
-                    
             // Customer details
             .addGroup(gl_search.createParallelGroup(GroupLayout.Alignment.LEADING)
                 .addGroup(gl_search.createSequentialGroup()
@@ -287,9 +282,6 @@ public class EmployeeMgmt extends JPanel {
         );
         gl_search.setVerticalGroup(
             gl_search.createSequentialGroup()
-            // "Tìm kiếm" text label
-            .addComponent(lb_search)
-                    
             // Customer details
             .addGroup(gl_search.createSequentialGroup()
                 .addGroup(gl_search.createParallelGroup(GroupLayout.Alignment.CENTER)
@@ -359,7 +351,6 @@ public class EmployeeMgmt extends JPanel {
     
     private JPanel pn_search;
     private JLabel lb_title;
-    private JLabel lb_search;
     private JLabel lb_emp_name;
     private JTextField tf_emp_name;
     private JButton btn_add;

@@ -37,7 +37,7 @@ public class Export {
     
     // Setter methods
     private void set_id() {
-        this.id = String.format("PN%05d", (export_count++) + 1);
+        this.id = String.format("PX%05d", (export_count++) + 1);
     }
     public void set_date(Date date) { this.date = date; }
     public void set_date(String date) {

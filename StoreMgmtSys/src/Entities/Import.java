@@ -105,6 +105,7 @@ public class Import {
         for (ImportLine l : import_lines) {
             Product p = l.get_product();
             p.set_quantity(p.get_quantity() + l.get_quantity());
+            p.set_expiry(l.get_expiry());
         }
     }
 }

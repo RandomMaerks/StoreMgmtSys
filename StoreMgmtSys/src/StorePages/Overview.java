@@ -75,19 +75,17 @@ public class Overview extends JPanel {
         
         pn_all_ni_products.removeAll();
         
-        for (Product p : data.product_list) {            
-            LocalDate product_expiry = LocalDate.parse(sdf.format(p.get_expiry()));
-            boolean is_nearexpiry = !product_expiry.isAfter(today_date.plusDays(30));
-            boolean is_runninglow = p.running_low();
+        for (Product p : data.product_list) {
+            boolean is_nearexpiry = p.is_near_expiry();
+            boolean is_runninglow = p.is_running_low();
             
             if (is_runninglow || is_nearexpiry) {
                 if (is_runninglow) { prod_runninglow++; }
                 if (is_nearexpiry) { prod_nearexpiry++; }
                 
-                NIProductPanel pn_ni_product = new NIProductPanel(p);
+                NIProductPanel pn_ni_product = new NIProductPanel(data, p);
                 pn_all_ni_products.add(pn_ni_product);
             }
-                
         }
         
         set_prod_runninglow(prod_runninglow);
@@ -417,7 +415,7 @@ class NIProductPanel extends JPanel {
     public JPanel pn_product_stock;
     public JPanel pn_product_expiry;
     
-    public NIProductPanel(Product product) {        
+    public NIProductPanel(Data data, Product product) {        
         setMaximumSize(new Dimension(Integer.MAX_VALUE, 36));
         setOpaque(false);
         setBorder(BorderFactory.createEmptyBorder(5, 0, 5, 0));
@@ -432,10 +430,10 @@ class NIProductPanel extends JPanel {
         pn_product_state.setOpaque(false);
         pn_product_state.setLayout(new BoxLayout(pn_product_state, BoxLayout.LINE_AXIS));
         
-        if (product.out_of_stock()) {
+        if (product.is_out_of_stock()) {
             pn_product_stock.add(new JLabel("Hết hàng"));
             pn_product_stock.setBackground(Theme.NEGATIVE);
-        } else if (product.running_low()) {
+        } else if (product.is_running_low()) {
             pn_product_stock.add(new JLabel("Sắp hết hàng"));
             pn_product_stock.setBackground(Theme.NEUTRAL);
         } else {
@@ -444,17 +442,11 @@ class NIProductPanel extends JPanel {
         
         pn_product_state.add(pn_product_stock);
         
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
-        LocalDate today_date = LocalDate.now();      
-        LocalDate product_expiry = LocalDate.parse(sdf.format(product.get_expiry()));
-        boolean is_nearexpiry = !product_expiry.isAfter(today_date.plusDays(30));
-        boolean is_pastexpiry = !product_expiry.isAfter(today_date);
-        
-        if (is_pastexpiry) {
+        if (product.is_past_expiry(data.get_date())) {
             pn_product_state.add(Box.createRigidArea(new Dimension(5, 0)));
             pn_product_expiry.add(new JLabel("Đã hết hạn"));
             pn_product_expiry.setBackground(Theme.NEGATIVE);
-        } else if (is_nearexpiry) {
+        } else if (product.is_near_expiry(data.get_date(), data.config.get_warning_nearexpiry())) {
             pn_product_state.add(Box.createRigidArea(new Dimension(5, 0)));
             pn_product_expiry.add(new JLabel("Sắp hết hạn"));
             pn_product_expiry.setBackground(Theme.NEUTRAL);

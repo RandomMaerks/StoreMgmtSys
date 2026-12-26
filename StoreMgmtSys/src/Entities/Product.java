@@ -2,6 +2,7 @@ package Entities;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Date;
 
@@ -20,6 +21,7 @@ public class Product {
     private String unit = "";
     private int minimum_quantity = 5;
     private Date expiry = new Date();
+    private Date latest_sold = null;
     
     SimpleDateFormat date_format = new SimpleDateFormat("dd/MM/yyyy");
     
@@ -100,6 +102,14 @@ public class Product {
     }
     public void set_expiry(Date expiry) { this.expiry = expiry; }
     public void set_unit(String unit) { this.unit = unit; }
+    public void set_latest_sold(Date latest_sold) { this.latest_sold = latest_sold; }
+    public void set_latest_sold(String latest_sold) {
+        try {
+            this.latest_sold = date_format.parse(latest_sold);
+        } catch (ParseException e) {
+            this.latest_sold = null;
+        }
+    }
     
     // Getter methods
     public String get_id() { return id; }
@@ -116,9 +126,66 @@ public class Product {
     }
     public Date get_expiry() { return expiry; }
     public String get_unit() { return unit; }
+    public String get_latest_sold_string() {
+        if (latest_sold == null) return "Chưa bán";
+        return date_format.format(latest_sold);
+    }
+    public Date get_latest_sold() { return this.latest_sold; }
     
-    public boolean running_low() { return quantity <= minimum_quantity; }
-    public boolean out_of_stock() { return quantity <= 0; }
+    public boolean is_running_low() { return quantity <= minimum_quantity; }
+    public boolean is_out_of_stock() { return quantity <= 0; }
+    
+    public boolean is_near_expiry() { return this.is_near_expiry(null, 30); }
+    public boolean is_near_expiry(int prewarning) { return this.is_near_expiry(null, prewarning); }
+    public boolean is_near_expiry(Date date, int prewarning) {
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+        
+        LocalDate reference_date;
+        if (date == null) {
+            reference_date = LocalDate.now();
+        } else {
+            reference_date = LocalDate.parse(sdf.format(date));
+        }
+        
+        LocalDate product_expiry = LocalDate.parse(sdf.format(get_expiry()));
+        return !product_expiry.isAfter(reference_date.plusDays(prewarning));
+    }
+    
+    public boolean is_past_expiry() { return this.is_past_expiry(null); }
+    public boolean is_past_expiry(Date date) {
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+        
+        LocalDate reference_date;
+        if (date == null) {
+            reference_date = LocalDate.now();
+        } else {
+            reference_date = LocalDate.parse(sdf.format(date));
+        }
+        
+        LocalDate product_expiry = LocalDate.parse(sdf.format(get_expiry()));
+        return !product_expiry.isAfter(reference_date);
+    }
+    
+    public boolean is_slow_moving() { return this.is_slow_moving(null, 30); }
+    public boolean is_slow_moving(int prewarning) { return this.is_slow_moving(null, prewarning); }
+    public boolean is_slow_moving(Date date, int prewarning) {
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
+        
+        LocalDate reference_date;
+        if (date == null) {
+            reference_date = LocalDate.now();
+        } else {
+            reference_date = LocalDate.parse(sdf.format(date));
+        }
+        
+        Date latest_sold_date = get_latest_sold();
+        if (latest_sold_date == null) { return true; }
+        
+        LocalDate latest_sold = LocalDate.parse(sdf.format(latest_sold_date));
+        return !latest_sold.isAfter(reference_date.minusDays(prewarning));
+    }
+    
+    public int get_total_stock() { return quantity * purchase_price; }
     
     public static Product get_product(ArrayList<Product> list, String id) {
         for (Product p : list) {

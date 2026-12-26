@@ -182,6 +182,10 @@ public class StoreMgmtSys extends JFrame {
     public void pn_overview_btn_selling_clicked() { set_page("SELLING"); }
     private void btn_store_sellingmgmt_clicked(ActionEvent event) { set_page("SELLING"); }
     private void btn_store_stockmgmt_clicked(ActionEvent event) { set_page("STOCK"); }
+    public void pn_stockmgmt_btn_import_clicked() {
+        set_page("IMPORT");
+        ((CardLayout) pn_importproduct.getLayout()).show(pn_importproduct, "RECEIPT");
+    }
     private void btn_store_customermgmt_clicked(ActionEvent event) { set_page("CUSTOMER"); }
     private void btn_store_employeemgmt_clicked(ActionEvent event) { set_page("EMPLOYEE"); }
     private void btn_store_statistics_clicked(ActionEvent event) { set_page("STATISTICS"); }
@@ -370,6 +374,7 @@ public class StoreMgmtSys extends JFrame {
         
         pn_stockmgmt = new StorePages.StockMgmt(this.data);
         pn_store_content.add(pn_stockmgmt, "STOCK");
+        pn_stockmgmt.set_callback_on_btn_import_clicked(() -> pn_stockmgmt_btn_import_clicked());
         
         pn_importproduct = new StorePages.ImportProduct(this.data);
         pn_store_content.add(pn_importproduct, "IMPORT");

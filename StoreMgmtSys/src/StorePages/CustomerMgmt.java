@@ -219,8 +219,6 @@ public class CustomerMgmt extends JPanel {
         );
         lb_description.setForeground(Theme.CLR_SUBTITLE);
         
-        lb_search = new JLabel("Tìm kiếm:");
-        
         lb_cust_name = new JLabel("Tên khách hàng");
         lb_cust_phone = new JLabel("Số điện thoại");
         lb_cust_address = new JLabel("Địa chỉ");
@@ -295,10 +293,7 @@ public class CustomerMgmt extends JPanel {
         gl_search.setAutoCreateContainerGaps(true);
         
         gl_search.setHorizontalGroup(
-            gl_search.createParallelGroup(GroupLayout.Alignment.LEADING)
-            // "Tìm kiếm" text label
-            .addComponent(lb_search)
-                    
+            gl_search.createParallelGroup(GroupLayout.Alignment.LEADING)                    
             // Customer details
             .addGroup(gl_search.createParallelGroup(GroupLayout.Alignment.LEADING)
                 .addGroup(gl_search.createSequentialGroup()
@@ -333,9 +328,6 @@ public class CustomerMgmt extends JPanel {
         );
         gl_search.setVerticalGroup(
             gl_search.createSequentialGroup()
-            // "Tìm kiếm" text label
-            .addComponent(lb_search)
-                    
             // Customer details
             .addGroup(gl_search.createSequentialGroup()
                 .addGroup(gl_search.createParallelGroup()
@@ -520,7 +512,6 @@ public class CustomerMgmt extends JPanel {
     private JPanel pn_search;
     private JLabel lb_title;
     private JLabel lb_description;
-    private JLabel lb_search;
     private JLabel lb_cust_name;
     private JLabel lb_cust_phone;
     private JLabel lb_cust_address;
