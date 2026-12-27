@@ -24,8 +24,9 @@ public class MainClass {
     
     private static void setup_data() {
         d.config = new Configuration();
-        
         d.config.set_store_name("Tạp hoá");
+        d.config.set_warning_nearexpiry(30);
+        d.config.set_warning_slowmoving(30);
         
         d.account_list.add(new Account("admin", "admin123", "Chủ tiệm", 3));
         d.account_list.add(new Account("thungan", "12345678", "Nguyễn Thu Ngân", 2));
@@ -148,6 +149,7 @@ public class MainClass {
                 new Line(Product.get_product(d.product_list, "0009"), 2)                
             ))
         ));
+        for (Invoice i : d.invoice_list) { i.update_product(); }
         
         d.vendor_list.add(new Vendor("Đại lý Bánh kẹo DucDuc", "Anh Đức", "0657483921", "Kho 3, KCN Quang Minh, Hà Nội"));
         d.vendor_list.add(new Vendor("Công ty CP Nước giải khát Miền Bắc", "Chị Hương", "0663271283", "88 Giải Phóng, Hà Nội"));

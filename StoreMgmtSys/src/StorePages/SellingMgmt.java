@@ -298,7 +298,6 @@ public class SellingMgmt extends JPanel {
         ArrayList<Line> all_lines = new ArrayList<>();
         for (LinePanel pn : alpn_all_lines) {
             all_lines.add(pn.get_line());
-            pn.reduce_product_quantity();
         }
             
         Customer customer = null;
@@ -319,6 +318,8 @@ public class SellingMgmt extends JPanel {
         String status = "Thành công";
             
         Invoice invoice = new Invoice(customer, employee, date, status, all_lines);
+        invoice.update_product();
+        
         data.invoice_list.add(invoice);
         
         cb_customers.setSelectedIndex(0);
@@ -639,12 +640,12 @@ class ProductPanel extends JPanel {
             }
         };
         
-        if (product.out_of_stock()) {
+        if (product.is_out_of_stock()) {
             setBackground(Color.LIGHT_GRAY);
             
             lb_quantity.setForeground(Theme.NEGATIVE);
             lb_quantity.setText("Hết hàng");
-        } else if (product.running_low()) {
+        } else if (product.is_running_low()) {
             setBackground(Color.WHITE);
             
             addMouseListener(card_listener);
@@ -786,10 +787,6 @@ class LinePanel extends JPanel {
     
     public void set_callback(Runnable callback) {
         btn_delete.addActionListener(e -> callback.run());
-    }
-    
-    public void reduce_product_quantity() {
-        product.set_quantity(product.get_quantity() - (int) spnr_quantity.getValue());
     }
     
     public Line get_line() {

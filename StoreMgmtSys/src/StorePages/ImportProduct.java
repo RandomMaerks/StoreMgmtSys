@@ -191,9 +191,6 @@ public class ImportProduct extends JPanel {
                 lb_irc_warning.setVisible(true);
                 return;
             }
-            
-            pn.increase_product_quantity();
-            pn.update_product_expiry();
         }
         String note = tf_irc_note.getText();
         
@@ -840,17 +837,5 @@ class ImportLinePanel extends JPanel {
         }
         
         return new ImportLine(new_product, quantity, discount, expiry);
-    }
-    
-    public void increase_product_quantity() {
-        Product p = (Product) cb_partline_product.getSelectedItem();
-        int line_quantity = Integer.parseInt(tf_partline_quantity.getText());
-        p.set_quantity(p.get_quantity() + line_quantity);
-    }
-    
-    public void update_product_expiry() {
-        Product p = (Product) cb_partline_product.getSelectedItem();
-        String expiry = tf_partline_expiry.getText();
-        p.set_expiry(expiry);
     }
 }

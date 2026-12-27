@@ -147,4 +147,14 @@ public class Invoice {
         if (this.employee != null) { this.employee.invoices.add(this); }
         if (this.customer != null) { this.customer.invoices.add(this); }
     }
+    
+    public void update_product() {
+        for (Line l : lines) {
+            Product p = l.get_product();
+            int old_quantity = p.get_quantity();
+            int new_quantity = old_quantity - l.get_quantity();
+            p.set_quantity((new_quantity >= 0) ? new_quantity : 0);
+            p.set_latest_sold(get_date());
+        }
+    }
 }

@@ -22,6 +22,7 @@ public class Line {
     }
     
     // Setter methods
+    public void set_product(Product product) { this.product = product; }
     public final void set_quantity(int quantity) throws IllegalArgumentException {
         if (quantity < 0) {
             throw new IllegalArgumentException("Product quantity in line cannot be negative");
@@ -34,6 +35,11 @@ public class Line {
         }
         this.discount = discount;
     }
+    
+    // Getter methods
+    public Product get_product() { return this.product; }
+    public int get_quantity() { return this.quantity; }
+    public double get_discount() { return this.discount; }
     
     public int get_total() {
         int full_price = quantity * product.get_selling_price();
