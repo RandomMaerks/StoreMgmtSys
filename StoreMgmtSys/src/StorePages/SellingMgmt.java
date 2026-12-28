@@ -283,8 +283,9 @@ public class SellingMgmt extends JPanel {
         if (input == null) return;
         if (input.isEmpty()) { input = "" + get_invoice_amount_total(); }
         
+        int amount_paid = 0;
         try {
-            int amount_paid = Integer.parseInt(input);
+            amount_paid = Integer.parseInt(input);
         } catch (NumberFormatException e) {
             JOptionPane.showMessageDialog(
                 this,
@@ -293,6 +294,31 @@ public class SellingMgmt extends JPanel {
                 JOptionPane.ERROR_MESSAGE
             );
             return;
+        }
+        
+        int total = get_invoice_amount_total();
+        if (amount_paid < total) {
+            JOptionPane.showMessageDialog(
+                this,
+                "Khách chưa trả đủ tiền!",
+                "Lỗi thanh toán",
+                JOptionPane.ERROR_MESSAGE
+            );
+            return;
+        } else if (amount_paid > total) {
+            JOptionPane.showMessageDialog(
+                this,
+                "Thanh toán thành công! Tiền phải trả lại khách hàng: " + Theme.parse_currency(amount_paid - total),
+                "Thành công",
+                JOptionPane.INFORMATION_MESSAGE
+            );
+        } else {
+            JOptionPane.showMessageDialog(
+                this,
+                "Thanh toán thành công!",
+                "Thành công",
+                JOptionPane.INFORMATION_MESSAGE
+            );
         }
         
         ArrayList<Line> all_lines = new ArrayList<>();
@@ -326,13 +352,6 @@ public class SellingMgmt extends JPanel {
             
         clear_invoice();
         update_product_list();
-        
-        JOptionPane.showMessageDialog(
-            this,
-            "Thanh toán thành công!",
-            "Thành công",
-            JOptionPane.INFORMATION_MESSAGE
-        );
     }
     
     private void btn_add_customer_clicked(ActionEvent event) {
