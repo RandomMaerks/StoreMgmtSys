@@ -9,6 +9,7 @@ import Entities.Export;
 import Entities.Import;
 import Entities.Invoice;
 import Entities.Product;
+import Entities.Voucher;
 import java.text.SimpleDateFormat;
 
 import java.util.ArrayList;
@@ -31,6 +32,7 @@ public class Data {
     public ArrayList<Export> export_list = new ArrayList<>();
     public ArrayList<Vendor> vendor_list = new ArrayList<>();
     public ArrayList<Configuration> config_list = new ArrayList<>();
+    public ArrayList<Voucher> voucher_list = new ArrayList<>();
         
     public Data() {}
     

@@ -4,6 +4,7 @@ import ThemedContainer.Theme;
 import Accounts.Account;
 import Accounts.AccountManager;
 import ThemedContainer.NavigationButton;
+import ThemedContainer.WrappableText;
 
 import java.awt.*;
 import java.awt.event.*;
@@ -52,7 +53,6 @@ public class StoreMgmtSys extends JFrame {
             btn_store_exportproduct.setVisible(true);
             btn_store_customermgmt.setVisible(true);
             btn_store_vendormgmt.setVisible(true);
-            btn_store_statistics.setVisible(true);
             btn_store_employeemgmt.setVisible(true);
             btn_store_settings.setVisible(true);
         
@@ -68,7 +68,6 @@ public class StoreMgmtSys extends JFrame {
             btn_store_exportproduct.setVisible(false);
             btn_store_customermgmt.setVisible(false);
             btn_store_vendormgmt.setVisible(false);
-            btn_store_statistics.setVisible(false);
             btn_store_employeemgmt.setVisible(false);
             btn_store_settings.setVisible(false);
             
@@ -119,7 +118,6 @@ public class StoreMgmtSys extends JFrame {
         btn_store_exportproduct.set_activated(false);
         btn_store_customermgmt.set_activated(false);
         btn_store_vendormgmt.set_activated(false);
-        btn_store_statistics.set_activated(false);
         btn_store_employeemgmt.set_activated(false);
         btn_store_settings.set_activated(false);
         
@@ -156,10 +154,6 @@ public class StoreMgmtSys extends JFrame {
                 btn_store_vendormgmt.set_activated(true);
                 pn_vendormgmt.reset();
                 break;
-            case "STATISTICS":
-                btn_store_statistics.set_activated(true);
-                pn_statistics.reset();
-                break;
             case "EMPLOYEE":
                 btn_store_employeemgmt.set_activated(true);
                 pn_employeemgmt.reset();
@@ -179,20 +173,27 @@ public class StoreMgmtSys extends JFrame {
     
     private void btn_store_overview_clicked(ActionEvent event) { set_page("OVERVIEW"); }
     private void btn_store_productmgmt_clicked(ActionEvent event) { set_page("PRODUCT"); }
-    public void pn_overview_btn_selling_clicked() { set_page("SELLING"); }
     private void btn_store_sellingmgmt_clicked(ActionEvent event) { set_page("SELLING"); }
     private void btn_store_stockmgmt_clicked(ActionEvent event) { set_page("STOCK"); }
-    public void pn_stockmgmt_btn_import_clicked() {
-        set_page("IMPORT");
-        ((CardLayout) pn_importproduct.getLayout()).show(pn_importproduct, "RECEIPT");
-    }
     private void btn_store_customermgmt_clicked(ActionEvent event) { set_page("CUSTOMER"); }
     private void btn_store_employeemgmt_clicked(ActionEvent event) { set_page("EMPLOYEE"); }
-    private void btn_store_statistics_clicked(ActionEvent event) { set_page("STATISTICS"); }
     private void btn_store_settings_clicked(ActionEvent event) { set_page("SETTINGS"); }
     private void btn_store_importproduct_clicked(ActionEvent event) { set_page("IMPORT"); }
     private void btn_store_exportproduct_clicked(ActionEvent event) { set_page("EXPORT"); }
     private void btn_store_vendormgmt_clicked(ActionEvent event) { set_page("VENDOR"); }
+    
+    private void pn_overview_btn_selling_clicked() {
+        set_page("SELLING");
+    }
+    private void pn_stockmgmt_btn_import_clicked() {
+        set_page("IMPORT");
+        ((CardLayout) pn_importproduct.getLayout()).show(pn_importproduct, "RECEIPT");
+    }
+    private void pn_settings_btn_save_clicked() {
+        lb_store_title.setText(data.config.get_store_name());
+        lb_store_title.revalidate();
+        lb_store_title.repaint();
+    }
     
     // <editor-fold defaultstate="collapsed" desc="UI component initialization">  
     private void init_components() {
@@ -227,7 +228,7 @@ public class StoreMgmtSys extends JFrame {
         pn_login_form.setBackground(Color.WHITE);
         pn_login_form.setMaximumSize(new java.awt.Dimension(400, 200));
         
-        lb_login_title = new JLabel("Quản lý cửa hàng tạp hoá");
+        lb_login_title = new WrappableText("Quản lý cửa hàng tạp hoá");
         lb_login_title.setFont(Theme.FNT_TITLE);
         
         lb_login_subtitle = new JLabel("Đăng nhập để bán hàng và quản lý kho");
@@ -309,6 +310,7 @@ public class StoreMgmtSys extends JFrame {
         
         pn_store_sidebar = new JPanel();
         pn_store_sidebar.setOpaque(false);
+        pn_store_sidebar.setPreferredSize(new Dimension(220, 0));
         
         pn_store_content = new JPanel(new CardLayout());
         
@@ -339,9 +341,6 @@ public class StoreMgmtSys extends JFrame {
         
         btn_store_vendormgmt = new NavigationButton("Nhà cung cấp");
         btn_store_vendormgmt.addActionListener(this::btn_store_vendormgmt_clicked);
-        
-        btn_store_statistics = new NavigationButton("Báo cáo & thống kê");
-        btn_store_statistics.addActionListener(this::btn_store_statistics_clicked);
         
         btn_store_employeemgmt = new NavigationButton("Nhân viên & ca làm");
         btn_store_employeemgmt.addActionListener(this::btn_store_employeemgmt_clicked);
@@ -388,14 +387,12 @@ public class StoreMgmtSys extends JFrame {
         pn_vendormgmt = new StorePages.VendorMgmt(this.data);
         pn_store_content.add(pn_vendormgmt, "VENDOR");
         
-        pn_statistics = new StorePages.Statistics(this.data);
-        pn_store_content.add(pn_statistics, "STATISTICS");
-        
         pn_employeemgmt = new StorePages.EmployeeMgmt(this.data);
         pn_store_content.add(pn_employeemgmt, "EMPLOYEE");
         
         pn_settings = new StorePages.Settings(this.data);
         pn_store_content.add(pn_settings, "SETTINGS");
+        pn_settings.set_callback_on_btn_save_clicked(() -> pn_settings_btn_save_clicked());
         
         // Navigation buttons layout setup
         
@@ -414,7 +411,6 @@ public class StoreMgmtSys extends JFrame {
             .addComponent(btn_store_exportproduct, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addComponent(btn_store_customermgmt, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addComponent(btn_store_vendormgmt, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addComponent(btn_store_statistics, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addComponent(btn_store_employeemgmt, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addComponent(btn_store_settings, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
@@ -428,7 +424,6 @@ public class StoreMgmtSys extends JFrame {
             .addComponent(btn_store_exportproduct)
             .addComponent(btn_store_customermgmt)
             .addComponent(btn_store_vendormgmt)
-            .addComponent(btn_store_statistics)
             .addComponent(btn_store_employeemgmt)
             .addComponent(btn_store_settings)
         );
@@ -461,8 +456,6 @@ public class StoreMgmtSys extends JFrame {
         
         // Main store layout setup
         
-        pn_store_sidebar.setPreferredSize(new Dimension(220, 0));
-        
         BorderLayout bl_store = new BorderLayout(0, 0);
         pn_store_main.setLayout(bl_store);
         pn_store_main.add(pn_store_sidebar, BorderLayout.WEST);
@@ -474,7 +467,7 @@ public class StoreMgmtSys extends JFrame {
     // Login page
     private JPanel pn_login_main;
     private JPanel pn_login_form;    
-    private JLabel lb_login_title;
+    private WrappableText lb_login_title;
     private JLabel lb_login_subtitle;
     private JLabel lb_login_username;
     private JLabel lb_login_password;
@@ -497,7 +490,6 @@ public class StoreMgmtSys extends JFrame {
     private NavigationButton btn_store_exportproduct;
     private NavigationButton btn_store_customermgmt;
     private NavigationButton btn_store_vendormgmt;
-    private NavigationButton btn_store_statistics;
     private NavigationButton btn_store_employeemgmt;
     private NavigationButton btn_store_settings;
     private JLabel lb_store_accname;
@@ -511,7 +503,6 @@ public class StoreMgmtSys extends JFrame {
     private StorePages.ExportProduct pn_exportproduct;
     private StorePages.CustomerMgmt pn_customermgmt;
     private StorePages.VendorMgmt pn_vendormgmt;
-    private StorePages.Statistics pn_statistics;
     private StorePages.EmployeeMgmt pn_employeemgmt;
     private StorePages.Settings pn_settings;
     // </editor-fold>

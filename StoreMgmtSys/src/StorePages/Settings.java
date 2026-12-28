@@ -2,6 +2,7 @@ package StorePages;
 
 import Addon.ReadOnlyTableModel;
 import Addon.TableUtils;
+import Entities.Voucher;
 import StoreMgmtSys.Configuration;
 import StoreMgmtSys.Data;
 import ThemedContainer.Theme;
@@ -16,100 +17,115 @@ import javax.swing.table.DefaultTableModel;
 
 public class Settings extends JPanel {
     protected Data data = null;
-    private static int tb_set_selected_row = 0;
+    private static int tb_vouchers_selected_row = 0;
     
     public Settings(Data data) {
         this.data = data;
         init_components();
         
-        
-        //view_table();
+        lb_warning.setVisible(false);
+        view_store_settings();
+        view_table();        
     }
     
-    private void view_selected_row_data() {
-        try {
-            Configuration e = data.config_list.get(tb_set_selected_row);
-            
-            this.tf_voucher_name.setText(e.get_voucher_name());
-        } catch (IndexOutOfBoundsException e) {
-            this.tf_voucher_name.setText("");
-        }
-        
-        activate_edit_buttons(false);
+    private void view_store_settings() {
+        tf_store_name.setText(data.config.get_store_name());
+        tf_phone.setText(data.config.get_phone());
+        tf_address.setText(data.config.get_address());
+        tf_warning_slowmoving.setText("" + data.config.get_warning_slowmoving());
+        tf_warning_nearexpiry.setText("" + data.config.get_warning_nearexpiry());
+        tf_receiver_bank.setText(data.config.get_receiver_bank());
+        tf_receiver_bank_number.setText(data.config.get_receiver_bank_number());
+        tf_receiver_name.setText(data.config.get_receiver_name());
     }
     
     private void view_table() {      
         DefaultTableModel model = (DefaultTableModel) this.tb_vouchers.getModel();
         model.setNumRows(0);
-        int n = 1;
-        for (Configuration c : data.config_list) {
+        for (Voucher v : data.voucher_list) {
             model.addRow(new Object[] {
-                n++,
-                c.get_voucher_name(),
-                c.get_voucher_discount()
+                v.get_name(),
+                v.get_discount_string()
             });
         }
         TableUtils.adjust_table_height(tb_vouchers);
         try {
-            tb_vouchers.setRowSelectionInterval(tb_set_selected_row, tb_set_selected_row);
+            tb_vouchers.setRowSelectionInterval(tb_vouchers_selected_row, tb_vouchers_selected_row);
         } catch (IllegalArgumentException e) { }
-        
-        
-    }
-    
-    private void activate_edit_buttons(boolean checked) {
-        activate_text_field(checked);
-        
-        this.btn_save.setEnabled(checked);
-        this.btn_cancel.setEnabled(checked);
-        this.btn_add.setEnabled(!checked);
-        this.btn_edit.setEnabled(!checked);
-    }
-    
-    private void activate_text_field(boolean checked) {
-        this.tf_voucher_name.setEditable(checked);
-    }
-    
-    private void set_selected_voucher_data(Configuration c) {
-        c.set_voucher_name(this.tf_voucher_name.getText());
     }
     
      private void tb_vouchers_mouse_clicked(MouseEvent event) {
-        tb_set_selected_row = this.tb_vouchers.getSelectedRow();
-        view_selected_row_data();
+        tb_vouchers_selected_row = this.tb_vouchers.getSelectedRow();
     }
     
     private void tb_vouchers_key_released(KeyEvent event) {
-        tb_set_selected_row = this.tb_vouchers.getSelectedRow();
-        view_selected_row_data();
+        tb_vouchers_selected_row = this.tb_vouchers.getSelectedRow();
     }
     
     private void btn_add_clicked(ActionEvent event) {
-        Configuration new_voucher = new Configuration();
-        data.config_list.add(new_voucher);
-        tb_set_selected_row = data.config_list.size() - 1;
+        String name = this.tf_voucher_name.getText();
+        String discount_string = this.tf_voucher_discount.getText();
+        
+        if (name.isEmpty() || discount_string.isEmpty()) return;
+        
+        Voucher.VoucherType type = null;
+        if (cb_voucher_type.getSelectedIndex() == 0) {
+            type = Voucher.VoucherType.AMOUNT;
+        } else if (cb_voucher_type.getSelectedIndex() == 1) {
+            type = Voucher.VoucherType.PERCENT;
+        }
+        
+        Voucher new_voucher = new Voucher();
+        data.voucher_list.add(new_voucher);
+        tb_vouchers_selected_row = data.voucher_list.size() - 1;
+        
+        Voucher v = data.voucher_list.get(tb_vouchers_selected_row);
+        
+        v.set_name(name);
+        v.set_discount(discount_string, type);
+        
         view_table();
         
         this.tf_voucher_name.setText("");
         this.tf_voucher_discount.setText("");
-        
-        activate_edit_buttons(true);
     }
     
-   
-    
     private void btn_save_clicked(ActionEvent event) {
-        Configuration c = data.config_list.get(tb_set_selected_row);
-        set_selected_voucher_data(c);
+        Configuration c = data.config;
         
-        view_selected_row_data();
-        view_table();
+        c.set_store_name(tf_store_name.getText());
+        c.set_phone(tf_phone.getText());
+        c.set_address(tf_address.getText());
+        c.set_receiver_bank(tf_receiver_bank.getText());
+        c.set_receiver_bank_number(tf_receiver_bank_number.getText());
+        c.set_receiver_name(tf_receiver_name.getText());
         
-        activate_text_field(false);
+        String warning_slowmoving = tf_warning_slowmoving.getText();
+        if (warning_slowmoving == null || warning_slowmoving.isEmpty()) {
+            c.set_warning_slowmoving(30);
+        } else {
+            c.set_warning_slowmoving(Integer.parseInt(warning_slowmoving));
+        }
+        
+        String warning_nearexpiry = tf_warning_nearexpiry.getText();
+        if (warning_nearexpiry == null || warning_nearexpiry.isEmpty()) {
+            c.set_warning_nearexpiry(30);
+        } else {
+            c.set_warning_nearexpiry(Integer.parseInt(warning_nearexpiry));
+        }
+        
+        lb_warning.setText("Lưu cài đặt thành công!");
+        lb_warning.setVisible(true);
+    }
+    
+    public void set_callback_on_btn_save_clicked(Runnable callback) {
+        btn_save.addActionListener(e -> callback.run());
     }
     
     private void btn_delete_clicked(ActionEvent event) {
-        String temp_name = this.tf_voucher_name.getText();
+        if (data.voucher_list.size() <= 0) return;
+        
+        String temp_name = data.voucher_list.get(tb_vouchers_selected_row).get_name();
         
         int option = JOptionPane.showConfirmDialog(
             this,
@@ -119,21 +135,21 @@ public class Settings extends JPanel {
         );
         
         if (option == JOptionPane.YES_NO_OPTION) {
-            data.config_list.remove(tb_set_selected_row);
-            if (tb_set_selected_row > data.employee_list.size() - 1) tb_set_selected_row--;
-            if (tb_set_selected_row < 0) tb_set_selected_row = 0;
+            data.voucher_list.remove(tb_vouchers_selected_row);
+            if (tb_vouchers_selected_row > data.employee_list.size() - 1) tb_vouchers_selected_row--;
+            if (tb_vouchers_selected_row < 0) tb_vouchers_selected_row = 0;
             
-            view_selected_row_data();
             view_table();
         }
     }
     
     public void reset() {
+        lb_warning.setVisible(false);
+        view_store_settings();
+        view_table();
         
     }
-    
-
-    
+        
     private void init_components() {
         // Object initialization
         
@@ -156,12 +172,7 @@ public class Settings extends JPanel {
         tf_address = new JTextField();
         
         lb_size = new JLabel("Khổ giấy in hóa đơn mặc định");
-        cb_size = new JComboBox(
-            new String[] {
-                "K80 (80mm)",
-                "K57 (57mm)"
-            }
-        );
+        cb_size = new JComboBox(new String[] {"K80 (80mm)", "K57 (57mm)"});
         
         lb_warning_slowmoving = new JLabel("Cảnh báo hàng chậm bán sau (ngày)");
         tf_warning_slowmoving = new JTextField();
@@ -178,37 +189,25 @@ public class Settings extends JPanel {
         lb_receiver_name = new JLabel("Chủ tài khoản");
         tf_receiver_name = new JTextField();
         
+        lb_warning = new JLabel();
+        lb_warning.setVisible(false);
+        
         pn_voucher = new JPanel();
         pn_voucher.setBackground(Color.LIGHT_GRAY);
         
         lb_voucher = new JLabel("Mã giảm giá");
         lb_voucher.setFont(Theme.FNT_SUBTITLE);
         
-        lb_voucher_new = new JLabel("Mã mới");
-        tf_voucher_new = new JTextField();
+        lb_voucher_name = new JLabel("Mã mới");
+        tf_voucher_name = new JTextField();
         
         lb_voucher_type = new JLabel("Loại");
-        tf_voucher_type = new JTextField();
-        cb_voucher_type = new JComboBox(
-            new String[] {
-                "đ",
-                "%"
-            }
-        );
+        cb_voucher_type = new JComboBox(new String[] {"đ", "%"});
         
-        lb_voucher_value = new JLabel("Giá trị");
-        tf_voucher_value = new JTextField();
-        
-        
-        tb_vouchers = new JTable(
-            new ReadOnlyTableModel(
-                new String[] {
-                    "Mã",
-                    "Giảm"
-                },
-                0
-            )
-        );
+        lb_voucher_discount = new JLabel("Giá trị");
+        tf_voucher_discount = new JTextField();
+                
+        tb_vouchers = new JTable(new ReadOnlyTableModel(new String[] {"Mã", "Giảm"}, 0));
         tb_vouchers.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent event) {
@@ -221,8 +220,10 @@ public class Settings extends JPanel {
                 tb_vouchers_key_released(event);
             }
         });
-
+        tb_vouchers.setAutoResizeMode(javax.swing.JTable.AUTO_RESIZE_NEXT_COLUMN);
         
+        TableUtils.set_cell_padding(tb_vouchers, Theme.TOP, Theme.LEFT, Theme.BOTTOM, Theme.RIGHT);
+
         btn_save = new JButton("Lưu cài đặt");
         btn_save.addActionListener(this::btn_save_clicked);
         
@@ -233,6 +234,7 @@ public class Settings extends JPanel {
         btn_delete.addActionListener(this::btn_delete_clicked);
         
         // Information layout setup
+        
         GroupLayout gl_information = new GroupLayout(pn_information);
         pn_information.setLayout(gl_information);
         gl_information.setAutoCreateGaps(true);
@@ -267,117 +269,119 @@ public class Settings extends JPanel {
                         .addComponent(tf_receiver_name)
                     )
                 )
-                .addComponent(btn_save)
+                .addGroup(gl_information.createSequentialGroup()
+                    .addComponent(btn_save)
+                    .addComponent(lb_warning)
+                )
         );
-
         gl_information.setVerticalGroup(
             gl_information.createSequentialGroup()
                 .addComponent(lb_information)
                 .addGroup(gl_information.createParallelGroup(GroupLayout.Alignment.LEADING)
                     .addGroup(gl_information.createSequentialGroup()
-                        .addComponent(lb_store_name, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
-                        .addComponent(tf_store_name, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
+                        .addComponent(lb_store_name)
+                        .addComponent(tf_store_name, 30, 30, 30)
                     )
                     .addGroup(gl_information.createSequentialGroup()
                         .addComponent(lb_phone)
-                        .addComponent(tf_phone, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
+                        .addComponent(tf_phone, 30, 30, 30)
                     )
                     .addGroup(gl_information.createSequentialGroup()
-                        .addComponent(lb_address, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
-                        .addComponent(tf_address, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
-                    )
-                )
-                .addGroup(gl_information.createParallelGroup(
-                    GroupLayout.Alignment.LEADING
-                )
-                    .addGroup(gl_information.createSequentialGroup()
-                        .addComponent(lb_warning_slowmoving, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
-                        .addComponent(tf_warning_slowmoving, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
-                    )
-                    .addGroup(gl_information.createSequentialGroup()
-                        .addComponent(lb_warning_nearexpiry, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
-                        .addComponent(tf_warning_nearexpiry, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
-                    )
-                    .addGroup(gl_information.createSequentialGroup()
-                        .addComponent(lb_size, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
-                        .addComponent(cb_size, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
+                        .addComponent(lb_address)
+                        .addComponent(tf_address, 30, 30, 30)
                     )
                 )
                 .addGroup(gl_information.createParallelGroup(GroupLayout.Alignment.LEADING)
                     .addGroup(gl_information.createSequentialGroup()
-                        .addComponent(lb_receiver_bank, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
-                        .addComponent(tf_receiver_bank, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
+                        .addComponent(lb_warning_slowmoving)
+                        .addComponent(tf_warning_slowmoving, 30, 30, 30)
                     )
                     .addGroup(gl_information.createSequentialGroup()
-                        .addComponent(lb_receiver_bank_number, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
-                        .addComponent(tf_receiver_bank_number, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
+                        .addComponent(lb_warning_nearexpiry)
+                        .addComponent(tf_warning_nearexpiry, 30, 30, 30)
                     )
                     .addGroup(gl_information.createSequentialGroup()
-                        .addComponent(lb_receiver_name, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
-                        .addComponent(tf_receiver_name, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
+                        .addComponent(lb_size)
+                        .addComponent(cb_size, 30, 30, 30)
                     )
                 )
-                .addComponent(btn_save)
+                .addGroup(gl_information.createParallelGroup(GroupLayout.Alignment.LEADING)
+                    .addGroup(gl_information.createSequentialGroup()
+                        .addComponent(lb_receiver_bank)
+                        .addComponent(tf_receiver_bank, 30, 30, 30)
+                    )
+                    .addGroup(gl_information.createSequentialGroup()
+                        .addComponent(lb_receiver_bank_number)
+                        .addComponent(tf_receiver_bank_number, 30, 30, 30)
+                    )
+                    .addGroup(gl_information.createSequentialGroup()
+                        .addComponent(lb_receiver_name)
+                        .addComponent(tf_receiver_name, 30, 30, 30)
+                    )
+                )
+                .addGroup(gl_information.createParallelGroup(GroupLayout.Alignment.CENTER)
+                    .addComponent(btn_save)
+                    .addComponent(lb_warning)
+                )
         );
         
         // Voucher layout setup
+        
         GroupLayout gl_voucher = new GroupLayout(pn_voucher);
         pn_voucher.setLayout(gl_voucher);
-
         gl_voucher.setAutoCreateGaps(true);
         gl_voucher.setAutoCreateContainerGaps(true);
 
         gl_voucher.setHorizontalGroup(
             gl_voucher.createParallelGroup(GroupLayout.Alignment.LEADING)
                 .addComponent(lb_voucher)
+                .addComponent(tb_vouchers)
                 .addGroup(gl_voucher.createSequentialGroup()
                     .addGroup(gl_voucher.createParallelGroup(GroupLayout.Alignment.LEADING)
-                        .addComponent(lb_voucher_new)
-                        .addComponent(tf_voucher_new)
+                        .addComponent(lb_voucher_name)
+                        .addComponent(tf_voucher_name)
                     )
                     .addGroup(gl_voucher.createParallelGroup(GroupLayout.Alignment.LEADING)
                         .addComponent(lb_voucher_type)
                         .addComponent(cb_voucher_type)
                     )
                     .addGroup(gl_voucher.createParallelGroup(GroupLayout.Alignment.LEADING)
-                        .addComponent(lb_voucher_value)
-                        .addComponent(tf_voucher_value)
+                        .addComponent(lb_voucher_discount)
+                        .addComponent(tf_voucher_discount)
                     )
                 )
                 .addGroup(gl_voucher.createSequentialGroup()
                     .addComponent(btn_add)
                     .addComponent(btn_delete)
                 )
-                .addComponent(tb_vouchers)
         );
 
         gl_voucher.setVerticalGroup(
             gl_voucher.createSequentialGroup()
                 .addComponent(lb_voucher)
+                .addComponent(tb_vouchers, 30, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE)
                 .addGroup(gl_voucher.createParallelGroup(GroupLayout.Alignment.LEADING)
                     .addGroup(gl_voucher.createSequentialGroup()
-                        .addComponent(lb_voucher_new, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
-                        .addComponent(tf_voucher_new, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
+                        .addComponent(lb_voucher_name)
+                        .addComponent(tf_voucher_name, 30, 30, 30)
                     )
                     .addGroup(gl_voucher.createSequentialGroup()
-                        .addComponent(lb_voucher_type, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
-                        .addComponent(cb_voucher_type, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
+                        .addComponent(lb_voucher_type)
+                        .addComponent(cb_voucher_type, 30, 30, 30)
                     )
                     .addGroup(gl_voucher.createSequentialGroup()
-                        .addComponent(lb_voucher_value, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
-                        .addComponent(tf_voucher_value, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
+                        .addComponent(lb_voucher_discount)
+                        .addComponent(tf_voucher_discount, 30, 30, 30)
                     )
                 )
                 .addGroup(gl_voucher.createParallelGroup(GroupLayout.Alignment.LEADING)
                     .addComponent(btn_add)
                     .addComponent(btn_delete)
                 )
-                .addComponent(tb_vouchers)
         );
         
-        
-        
         // Main layout setup
+        
         GroupLayout gl_main = new GroupLayout(this);
         setLayout(gl_main);
         gl_main.setAutoCreateGaps(true);
@@ -396,10 +400,6 @@ public class Settings extends JPanel {
             .addComponent(pn_voucher)
         );
     }
-        
-    
-    
-   
     
     private JPanel pn_information;
     private JPanel pn_voucher;
@@ -416,14 +416,14 @@ public class Settings extends JPanel {
     private JLabel lb_receiver_bank_number;
     private JLabel lb_receiver_name;
     private JLabel lb_voucher;
-    private JLabel lb_voucher_new;
+    private JLabel lb_voucher_name;
     private JLabel lb_voucher_type;
-    private JLabel lb_voucher_value;
+    private JLabel lb_voucher_discount;
+    private JLabel lb_warning;
     
     private JTextField tf_store_name;
     private JTextField tf_phone;
     private JTextField tf_address;
-    private JTextField tf_size;
     private JTextField tf_warning_slowmoving;
     private JTextField tf_warning_nearexpiry;
     private JTextField tf_receiver_bank;
@@ -431,28 +431,13 @@ public class Settings extends JPanel {
     private JTextField tf_receiver_name;
     private JTextField tf_voucher_name;
     private JTextField tf_voucher_discount;
-    private JTextField tf_voucher_new;
-    private JTextField tf_voucher_type;
-    private JTextField tf_voucher_value;
-    
     
     private JTable tb_vouchers;
     
     private JComboBox cb_size;
     private JComboBox cb_voucher_type;
     
-    
-   
-    
     private JButton btn_add;
-    private JButton btn_edit;
     private JButton btn_save;
-    private JButton btn_cancel;
-    private JButton btn_delete;    
-    
-    // Particular customer page
-
-
-   
-
+    private JButton btn_delete;
 }
