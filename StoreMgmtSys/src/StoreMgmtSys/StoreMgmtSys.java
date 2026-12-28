@@ -21,7 +21,7 @@ public class StoreMgmtSys extends JFrame {
         init_components();
     }
     
-    private void btn_login_clicked(ActionEvent event) {
+    private void btn_login_clicked(ActionEvent event) {        
         String username = this.tf_login_username.getText();
         String password = this.tf_login_password.getText();
         
@@ -41,10 +41,12 @@ public class StoreMgmtSys extends JFrame {
     }
     
     private void btn_add_new_account(ActionEvent event) {
+        lb_login_warning.setVisible(false);
         ((CardLayout) pn_login_register.getLayout()).show(pn_login_register, "REGISTER");
     }
     
     private void btn_register_clicked(ActionEvent event) {
+        
         String username = this.tf_register_username.getText();
         String password = this.tf_register_password.getText();
         String name = this.tf_register_name.getText();
@@ -64,6 +66,12 @@ public class StoreMgmtSys extends JFrame {
             lb_register_warning.setText(e.getMessage());
             lb_register_warning.setVisible(true);
         }
+    }
+    
+    private void btn_cancel_register_clicked(ActionEvent event) {
+        lb_login_warning.setVisible(false);
+        lb_register_warning.setVisible(false);
+        ((CardLayout) pn_login_register.getLayout()).show(pn_login_register, "LOGIN");
     }
     
     private void activate_home_page(Account acc) {
@@ -296,10 +304,11 @@ public class StoreMgmtSys extends JFrame {
         lb_register_warning.setForeground(Color.RED);
         lb_register_warning.setVisible(false);
         
-        btn_register = new JButton("Tạo");
-        btn_register.setBackground(Theme.CLR_PRIMARY);
-        btn_register.setForeground(Color.WHITE);
+        btn_register = new ColoredButton("Tạo", Theme.CLR_PRIMARY, Color.WHITE);
         btn_register.addActionListener(this::btn_register_clicked);
+        
+        btn_cancel_register = new ColoredButton("Huỷ tạo", Color.WHITE, Theme.CLR_SECONDARY);
+        btn_cancel_register.addActionListener(this::btn_cancel_register_clicked);
         
         // Login layout setup
         
@@ -355,7 +364,10 @@ public class StoreMgmtSys extends JFrame {
             .addComponent(lb_register_name)
             .addComponent(tf_register_name, PREFERRED_WIDTH, PREFERRED_WIDTH, PREFERRED_WIDTH)
             .addComponent(lb_register_warning)
-            .addComponent(btn_register, PREFERRED_WIDTH, PREFERRED_WIDTH, PREFERRED_WIDTH)
+            .addGroup(gl_register.createSequentialGroup()
+                .addComponent(btn_register, 0, PREFERRED_WIDTH / 2, PREFERRED_WIDTH)
+                .addComponent(btn_cancel_register, 0, PREFERRED_WIDTH / 2, PREFERRED_WIDTH)
+            )
         );
         gl_register.setVerticalGroup(
             gl_register.createSequentialGroup()
@@ -369,7 +381,10 @@ public class StoreMgmtSys extends JFrame {
             .addComponent(tf_register_name, PREFERRED_HEIGHT, PREFERRED_HEIGHT, PREFERRED_HEIGHT)
             .addComponent(lb_register_warning)
             .addGap(30, 30, 30)
-            .addComponent(btn_register, PREFERRED_HEIGHT, PREFERRED_HEIGHT, PREFERRED_HEIGHT)
+            .addGroup(gl_register.createParallelGroup(GroupLayout.Alignment.CENTER)
+                .addComponent(btn_register, PREFERRED_HEIGHT, PREFERRED_HEIGHT, PREFERRED_HEIGHT)
+                .addComponent(btn_cancel_register, PREFERRED_HEIGHT, PREFERRED_HEIGHT, PREFERRED_HEIGHT)
+            )
         );
         
         // Main layout setup
@@ -585,6 +600,7 @@ public class StoreMgmtSys extends JFrame {
     private JTextField tf_register_password;
     private JLabel lb_register_warning;
     private JButton btn_register;
+    private JButton btn_cancel_register;
     
     // Store page
     private JPanel pn_store_main;
