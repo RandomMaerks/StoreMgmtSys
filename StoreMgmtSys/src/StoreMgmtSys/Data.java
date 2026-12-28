@@ -16,9 +16,7 @@ import java.util.ArrayList;
 import java.util.Date;
 
 public class Data {
-    public Configuration config = null;
-    
-    public AccountManager acc_mgr = null;
+    public Configuration config = new Configuration();
     
     SimpleDateFormat date_format = new SimpleDateFormat("dd/MM/yyyy");
     public Date current_date = new Date();
@@ -33,6 +31,8 @@ public class Data {
     public ArrayList<Vendor> vendor_list = new ArrayList<>();
     public ArrayList<Configuration> config_list = new ArrayList<>();
     public ArrayList<Voucher> voucher_list = new ArrayList<>();
+    
+    public AccountManager acc_mgr = new AccountManager(this.account_list);
         
     public Data() {}
     

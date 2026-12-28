@@ -187,7 +187,7 @@ public class ImportProduct extends JPanel {
             try {
                 import_lines.add(pn.get_import_line());
             } catch (Exception e) {
-                lb_irc_warning.setText(e.toString());
+                lb_irc_warning.setText(e.getMessage());
                 lb_irc_warning.setVisible(true);
                 return;
             }

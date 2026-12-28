@@ -68,9 +68,7 @@ public class VendorMgmt extends JPanel {
         TableUtils.adjust_table_height(tb_vendors);
         try {
             tb_vendors.setRowSelectionInterval(tb_vend_selected_row, tb_vend_selected_row);
-        } catch (IllegalArgumentException e) {
-            e.printStackTrace();
-        }
+        } catch (IllegalArgumentException e) { }
         
         lb_description.setText("Tổng công nợ phải trả: " + Theme.parse_currency(total_debt));
     }

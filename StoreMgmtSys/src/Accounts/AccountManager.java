@@ -10,73 +10,51 @@ public class AccountManager {
         this.account_list = account_list;
     }
     
-    /*
-    public boolean addAccount(Account acc) {
-        if (acc == null) {
-            return false;
-        }
-        for (Account existing : accountList) {
-            if (existing.get_username().equalsIgnoreCase(acc.get_username())) {
-                System.out.println("Lỗi: Tên đăng nhập '" + acc.get_username() + "' đã tồn tại!");
-                return false;
+    public boolean add_account(String username, String password, String name) throws AccountAlreadyExistException {
+        for (Account existing : account_list) {
+            if (existing.get_username().equalsIgnoreCase(username)) {
+                throw new AccountAlreadyExistException("Tên đăng nhập đã tồn tại!");
             }
         }
-        accountList.add(acc);
-        System.out.println("Đã thêm tài khoản: " + acc.get_username());
+        account_list.add(new Account(username, password, name, 3));
         return true;
     }
-    
-    public boolean updateAccount(String username, String newName, String newPhone, int newPermissionLevel) {
-        for (Account acc : accountList) {
+
+    public boolean remove_by_username(String username) {
+        return account_list.removeIf(acc -> acc.get_username().equalsIgnoreCase(username));
+    }
+
+    public Account search_by_username(String username) {
+        for (Account acc : account_list) {
             if (acc.get_username().equalsIgnoreCase(username)) {
-                acc.set_name(newName);
-                acc.set_phone(newPhone);
-                acc.set_permission_level(newPermissionLevel);
-                return true;
-            }
-        }
-        return false; 
-    }
-
-    public boolean removeByUsername(String username) {
-        return accountList.removeIf(acc -> acc.get_username().equalsIgnoreCase(username));
-    }
-
-    public ArrayList<Account> searchByNameOrUsername(String keyword) {
-        ArrayList<Account> result = new ArrayList<>();
-        String key = keyword.toLowerCase();
-        for (Account acc : accountList) {
-            if (acc.get_name().toLowerCase().contains(key)
-                    || acc.get_username().toLowerCase().contains(key)) {
-                result.add(acc);
-            }
-        }
-        return result;
-    }
-*/
-    public boolean changePassword(String username, String oldPass, String newPass) {
-        for (Account acc : account_list) {
-            if (acc.is_correct_credentials(username, oldPass)) {
-                try {
-                    acc.set_password(newPass);
-                    return true;
-                } catch (IllegalArgumentException e) {
-                    System.out.println("Lỗi: " + e.getMessage());
-                    return false;
-                }
-            }
-        }
-        return false; 
-    }
-
-    public Account login(String username, String password) {
-        for (Account acc : account_list) {
-            if (acc.is_correct_credentials(username, password)) {
-                this.current_account = acc;
                 return acc;
             }
         }
         return null;
+    }
+
+    public boolean change_password(String username, String old_pass, String new_pass) throws MissingAccountException, IncorrectCredentialException {
+        Account target = search_by_username(username);
+        if (target == null) { throw new MissingAccountException("Không tồn tại tài khoản này."); }
+        
+        if (target.is_correct_credentials(username, old_pass)) {
+            target.set_password(new_pass);
+            return true;
+        } else {
+            throw new IncorrectCredentialException("Mật khẩu cũ không đúng.");
+        }
+    }
+
+    public Account login(String username, String password) throws IncorrectCredentialException {
+        Account acc = search_by_username(username);
+        if (acc == null) { throw new IncorrectCredentialException("Không tồn tại tài khoản với tên đăng nhập này."); }
+        
+        if (acc.is_correct_credentials(username, password)) {
+            this.current_account = acc;
+            return acc;
+        } else {
+            throw new IncorrectCredentialException("Tên đăng nhập hoặc mật khẩu chưa đúng");
+        }
     }
     
     public Account get_current_account() { return current_account; }
@@ -85,5 +63,21 @@ public class AccountManager {
     public boolean logout() {
         this.current_account = null;
         return true;
+    }
+    
+    public static class AccountAlreadyExistException extends Exception {
+        public AccountAlreadyExistException(String errorMessage) {
+            super(errorMessage);
+        }
+    }
+    public static class MissingAccountException extends Exception {
+        public MissingAccountException(String errorMessage) {
+            super(errorMessage);
+        }
+    }
+    public static class IncorrectCredentialException extends Exception {
+        public IncorrectCredentialException(String errorMessage) {
+            super(errorMessage);
+        }
     }
 }

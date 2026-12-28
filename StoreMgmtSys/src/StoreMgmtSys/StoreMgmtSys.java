@@ -3,8 +3,8 @@ package StoreMgmtSys;
 import ThemedContainer.Theme;
 import Accounts.Account;
 import Accounts.AccountManager;
+import ThemedContainer.ColoredButton;
 import ThemedContainer.NavigationButton;
-import ThemedContainer.WrappableText;
 
 import java.awt.*;
 import java.awt.event.*;
@@ -31,11 +31,37 @@ public class StoreMgmtSys extends JFrame {
             return;
         }
         
-        Account acc = data.acc_mgr.login(username, password);
-        if (acc != null) {
+        try {
+            Account acc = data.acc_mgr.login(username, password);
             activate_home_page(acc);
-        } else {
-            lb_login_warning.setText("Tên đăng nhập hoặc mật khẩu chưa đúng.");
+        } catch (AccountManager.IncorrectCredentialException e) {
+            lb_login_warning.setText(e.getMessage());
+            lb_login_warning.setVisible(true);
+        }
+    }
+    
+    private void btn_add_new_account(ActionEvent event) {
+        ((CardLayout) pn_login_register.getLayout()).show(pn_login_register, "REGISTER");
+    }
+    
+    private void btn_register_clicked(ActionEvent event) {
+        String username = this.tf_register_username.getText();
+        String password = this.tf_register_password.getText();
+        String name = this.tf_register_name.getText();
+        
+        if (username.length() == 0 || password.length() == 0) {
+            lb_register_warning.setText("Hãy nhập tên đăng nhập và mật khẩu.");
+            lb_register_warning.setVisible(true);
+            return;
+        }
+        
+        try {
+            boolean success = data.acc_mgr.add_account(username, password, name);
+            if (success) {
+                ((CardLayout) pn_login_register.getLayout()).show(pn_login_register, "LOGIN");
+            }
+        } catch (AccountManager.AccountAlreadyExistException e) {
+            lb_login_warning.setText(e.getMessage());
             lb_login_warning.setVisible(true);
         }
     }
@@ -224,11 +250,13 @@ public class StoreMgmtSys extends JFrame {
         };        
         setContentPane(pn_login_main);
         
+        pn_login_register = new JPanel();
+        pn_login_register.setMaximumSize(new java.awt.Dimension(400, 200));
+        
         pn_login_form = new JPanel();
         pn_login_form.setBackground(Color.WHITE);
-        pn_login_form.setMaximumSize(new java.awt.Dimension(400, 200));
         
-        lb_login_title = new WrappableText("Quản lý cửa hàng tạp hoá");
+        lb_login_title = new JLabel("Quản lý cửa hàng tạp hoá");
         lb_login_title.setFont(Theme.FNT_TITLE);
         
         lb_login_subtitle = new JLabel("Đăng nhập để bán hàng và quản lý kho");
@@ -243,14 +271,38 @@ public class StoreMgmtSys extends JFrame {
         lb_login_warning.setForeground(Color.RED);
         lb_login_warning.setVisible(false);
         
-        btn_login = new JButton("Đăng nhập");
-        btn_login.setBackground(Theme.CLR_PRIMARY);
-        btn_login.setForeground(Color.WHITE);
+        btn_login = new ColoredButton("Đăng nhập", Theme.CLR_PRIMARY, Color.WHITE);
         btn_login.addActionListener(this::btn_login_clicked);
+        
+        btn_add_new_account = new ColoredButton("Tạo tài khoản mới", Color.WHITE, Theme.CLR_SECONDARY);
+        btn_add_new_account.addActionListener(this::btn_add_new_account);
+        
+        pn_register_form = new JPanel();
+        pn_register_form.setBackground(Color.WHITE);
+        
+        lb_register_title = new JLabel("Tạo tài khoản");
+        lb_register_title.setFont(Theme.FNT_TITLE);
+        
+        lb_register_username = new JLabel("Tên đăng nhập");
+        lb_register_password = new JLabel("Mật khẩu");
+        lb_register_name = new JLabel("Họ tên của bạn");
+        
+        tf_register_username = new JTextField();
+        tf_register_password = new JPasswordField();
+        tf_register_name = new JTextField();
+        
+        lb_register_warning = new JLabel();
+        lb_register_warning.setForeground(Color.RED);
+        lb_register_warning.setVisible(false);
+        
+        btn_register = new JButton("Tạo");
+        btn_register.setBackground(Theme.CLR_PRIMARY);
+        btn_register.setForeground(Color.WHITE);
+        btn_register.addActionListener(this::btn_register_clicked);
         
         // Login layout setup
         
-        final int PREFERRED_WIDTH = 300;
+        final int PREFERRED_WIDTH = 400;
         final int PREFERRED_HEIGHT = 30;
         
         GroupLayout gl_login = new GroupLayout(pn_login_form);
@@ -268,6 +320,7 @@ public class StoreMgmtSys extends JFrame {
             .addComponent(tf_login_password, PREFERRED_WIDTH, PREFERRED_WIDTH, PREFERRED_WIDTH)
             .addComponent(lb_login_warning)
             .addComponent(btn_login, PREFERRED_WIDTH, PREFERRED_WIDTH, PREFERRED_WIDTH)
+            .addComponent(btn_add_new_account, PREFERRED_WIDTH, PREFERRED_WIDTH, PREFERRED_WIDTH)
         );
         gl_login.setVerticalGroup(
             gl_login.createSequentialGroup()
@@ -281,12 +334,54 @@ public class StoreMgmtSys extends JFrame {
             .addComponent(lb_login_warning)
             .addGap(30, 30, 30)
             .addComponent(btn_login, PREFERRED_HEIGHT, PREFERRED_HEIGHT, PREFERRED_HEIGHT)
+            .addComponent(btn_add_new_account, PREFERRED_HEIGHT, PREFERRED_HEIGHT, PREFERRED_HEIGHT)
+        );
+        
+        // Register layout setup
+        
+        GroupLayout gl_register = new GroupLayout(pn_register_form);
+        pn_register_form.setLayout(gl_register);
+        gl_register.setAutoCreateGaps(true);
+        gl_register.setAutoCreateContainerGaps(true);
+        
+        gl_register.setHorizontalGroup(
+            gl_register.createParallelGroup(GroupLayout.Alignment.LEADING)
+            .addComponent(lb_register_title)
+            .addComponent(lb_register_username)
+            .addComponent(tf_register_username, PREFERRED_WIDTH, PREFERRED_WIDTH, PREFERRED_WIDTH)
+            .addComponent(lb_register_password)
+            .addComponent(tf_register_password, PREFERRED_WIDTH, PREFERRED_WIDTH, PREFERRED_WIDTH)
+            .addComponent(lb_register_name)
+            .addComponent(tf_register_name, PREFERRED_WIDTH, PREFERRED_WIDTH, PREFERRED_WIDTH)
+            .addComponent(lb_register_warning)
+            .addComponent(btn_register, PREFERRED_WIDTH, PREFERRED_WIDTH, PREFERRED_WIDTH)
+        );
+        gl_register.setVerticalGroup(
+            gl_register.createSequentialGroup()
+            .addComponent(lb_register_title)
+            .addGap(30, 30, 30)
+            .addComponent(lb_register_username)
+            .addComponent(tf_register_username, PREFERRED_HEIGHT, PREFERRED_HEIGHT, PREFERRED_HEIGHT)
+            .addComponent(lb_register_password)
+            .addComponent(tf_register_password, PREFERRED_HEIGHT, PREFERRED_HEIGHT, PREFERRED_HEIGHT)
+            .addComponent(lb_register_name)
+            .addComponent(tf_register_name, PREFERRED_HEIGHT, PREFERRED_HEIGHT, PREFERRED_HEIGHT)
+            .addComponent(lb_register_warning)
+            .addGap(30, 30, 30)
+            .addComponent(btn_register, PREFERRED_HEIGHT, PREFERRED_HEIGHT, PREFERRED_HEIGHT)
         );
         
         // Main layout setup
         
         pn_login_main.setLayout(new GridBagLayout());
-        pn_login_main.add(pn_login_form, new GridBagConstraints());
+        pn_login_main.add(pn_login_register, new GridBagConstraints());
+        
+        CardLayout cl_login = new CardLayout();
+        pn_login_register.setLayout(cl_login);
+        pn_login_register.add(pn_login_form, "LOGIN");
+        pn_login_register.add(pn_register_form, "REGISTER");
+        
+        cl_login.show(pn_login_register, "LOGIN");
         
         
         /* STORE PAGE */
@@ -466,8 +561,11 @@ public class StoreMgmtSys extends JFrame {
     // <editor-fold defaultstate="collapsed" desc="Variable declaration">
     // Login page
     private JPanel pn_login_main;
-    private JPanel pn_login_form;    
-    private WrappableText lb_login_title;
+    private JPanel pn_login_register;
+    private JPanel pn_login_form;
+    private JPanel pn_register_form;
+    
+    private JLabel lb_login_title;
     private JLabel lb_login_subtitle;
     private JLabel lb_login_username;
     private JLabel lb_login_password;
@@ -475,6 +573,17 @@ public class StoreMgmtSys extends JFrame {
     private JTextField tf_login_password;
     private JLabel lb_login_warning;
     private JButton btn_login;
+    private JButton btn_add_new_account;
+    
+    private JLabel lb_register_title;
+    private JLabel lb_register_username;
+    private JLabel lb_register_name;
+    private JLabel lb_register_password;
+    private JTextField tf_register_username;
+    private JTextField tf_register_name;
+    private JTextField tf_register_password;
+    private JLabel lb_register_warning;
+    private JButton btn_register;
     
     // Store page
     private JPanel pn_store_main;
