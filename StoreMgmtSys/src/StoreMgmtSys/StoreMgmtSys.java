@@ -61,8 +61,8 @@ public class StoreMgmtSys extends JFrame {
                 ((CardLayout) pn_login_register.getLayout()).show(pn_login_register, "LOGIN");
             }
         } catch (AccountManager.AccountAlreadyExistException e) {
-            lb_login_warning.setText(e.getMessage());
-            lb_login_warning.setVisible(true);
+            lb_register_warning.setText(e.getMessage());
+            lb_register_warning.setVisible(true);
         }
     }
     
