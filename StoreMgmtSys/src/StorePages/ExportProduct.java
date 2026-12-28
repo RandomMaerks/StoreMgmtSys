@@ -249,7 +249,7 @@ public class ExportProduct extends JPanel {
         btn_etc_cancel = new JButton("Huỷ");
         btn_etc_cancel.addActionListener(this::btn_etc_cancel_clicked);
         
-        btn_etc_save = new ColoredButton("Lưu phiếu nhập", Theme.CLR_PRIMARY, Color.WHITE);
+        btn_etc_save = new ColoredButton("Lưu phiếu xuất", Theme.CLR_PRIMARY, Color.WHITE);
         btn_etc_save.addActionListener(this::btn_etc_save_clicked);
         
         lb_etc_warning = new JLabel();
