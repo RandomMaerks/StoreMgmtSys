@@ -96,6 +96,12 @@ public class ExportProduct extends JPanel {
         String note = tf_etc_note.getText();
         Date date = new Date();
         
+        if (product.get_quantity() < quantity) {
+            lb_etc_warning.setText("Sản phẩm không đủ tồn để xuất.");
+            lb_etc_warning.setVisible(true);
+            return;
+        }
+        
         Export new_export = new Export(date, type, reason, product, quantity);
         new_export.set_note(note);
         new_export.update_product();
@@ -116,6 +122,7 @@ public class ExportProduct extends JPanel {
     }
     
     public void reset() {
+        lb_etc_warning.setVisible(false);
         cl_main.show(this, "OVERVIEW");
         view_table();
     }

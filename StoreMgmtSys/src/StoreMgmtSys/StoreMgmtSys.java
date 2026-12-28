@@ -68,6 +68,7 @@ public class StoreMgmtSys extends JFrame {
     
     private void activate_home_page(Account acc) {
         lb_login_warning.setVisible(false);
+        lb_register_warning.setVisible(false);
         
         int permission_level = acc.get_permission_level();
         if (permission_level == 3) {
